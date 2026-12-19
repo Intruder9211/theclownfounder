@@ -21,8 +21,10 @@ import {
   Video,
   Check
 } from "lucide-react";
-import { getClients, updateClientAssignedAgents, updateProjectTaskProgress, addProjectToClient, updateClientNotes } from "@/app/actions";
+import { getClients, updateClientAssignedAgents, updateProjectTaskProgress, addProjectToClient, updateClientNotes } from "@/app/actions/clients";
 import { AddClientModal } from "./AddClientModal";
+import { PortalInviteButton } from "./PortalInviteButton";
+import { safeHttpUrl } from "@/lib/url";
 import { HelpButton } from "./tour/HelpButton";
 import { useTour } from "./tour/TourProvider";
 
@@ -39,6 +41,7 @@ interface ClientItem {
   source: string;
   status: string;
   createdAt: string;
+  hasPortalAccess?: boolean;
   projects?: any[];
   proposals?: any[];
 }
@@ -200,6 +203,8 @@ export function ClientsView({ setTab }: ClientsViewProps) {
                 <span className="px-2.5 py-1 rounded bg-[#18181b] text-[11px] text-[#d4d4d8] font-mono border border-[#27272a]">
                   {selectedClient.contractType || "Retainer Active"}
                 </span>
+
+                <PortalInviteButton clientId={selectedClient.id} hasPortalAccess={Boolean(selectedClient.hasPortalAccess)} />
               </div>
             </div>
 
@@ -214,7 +219,7 @@ export function ClientsView({ setTab }: ClientsViewProps) {
               {selectedClient.website && (
                 <div className="flex items-center gap-2">
                   <Globe size={13} className="text-[#71717a]" />
-                  <a href={selectedClient.website} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">
+                  <a href={safeHttpUrl(selectedClient.website) ?? "#"} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline">
                     {selectedClient.website}
                   </a>
                 </div>

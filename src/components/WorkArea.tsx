@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Check, X, CreditCard, Sparkles, UserPlus } from "lucide-react";
 import { ProposalItem } from "./ProposalList";
-import { approveNewClientProposal } from "@/app/actions";
+import { approveNewClientProposal } from "@/app/actions/proposals";
 
 interface WorkAreaProps {
   proposal: ProposalItem | null;
@@ -169,20 +169,28 @@ export function WorkArea({
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", backgroundColor: "hsl(var(--bg-surface))", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
                 <CreditCard size={14} style={{ color: "hsl(var(--accent))" }} />
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>Stripe Connected</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-                <span style={{ color: "hsl(var(--text-muted))" }}>Active Plan</span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--success))" }}>
-                  {proposal.stripePlan || "Free"}
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>
+                  {proposal.stripePlan ? "Billing" : "No billing integration"}
                 </span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-                <span style={{ color: "hsl(var(--text-muted))" }}>LTV</span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--text-primary))" }}>
-                  ${proposal.stripeLTV || 0}
+              {proposal.stripePlan ? (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
+                    <span style={{ color: "hsl(var(--text-muted))" }}>Active Plan</span>
+                    <span style={{ fontWeight: 600, color: "hsl(var(--success))" }}>{proposal.stripePlan}</span>
+                  </div>
+                  {proposal.stripeLTV ? (
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
+                      <span style={{ color: "hsl(var(--text-muted))" }}>LTV</span>
+                      <span style={{ fontWeight: 600, color: "hsl(var(--text-primary))" }}>${proposal.stripeLTV}</span>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>
+                  Connect a billing provider to see this customer&apos;s plan and lifetime value.
                 </span>
-              </div>
+              )}
             </div>
           </div>
         </div>

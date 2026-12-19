@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X, Building2, User, Mail, Phone, Globe, FolderPlus, FileText, CheckCircle2 } from "lucide-react";
-import { createClient } from "@/app/actions";
+import { createClient } from "@/app/actions/clients";
 
 interface AddClientModalProps {
   isOpen: boolean;

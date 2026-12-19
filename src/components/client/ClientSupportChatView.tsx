@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { Send, Bot, User, Sparkles, AlertCircle } from "lucide-react";
-import { sendClientSupportChatMessage } from "@/app/actions";
+import { sendClientSupportChatMessage } from "@/app/actions/portal";
 
 interface ClientSupportChatViewProps {
   clientEmail: string;
@@ -28,7 +28,7 @@ export function ClientSupportChatView({ clientEmail, supportChat, onRefresh }: C
     setIsSending(true);
 
     try {
-      await sendClientSupportChatMessage(clientEmail, msg);
+      await sendClientSupportChatMessage(msg);
       setIsSending(false);
       onRefresh();
     } catch (err) {

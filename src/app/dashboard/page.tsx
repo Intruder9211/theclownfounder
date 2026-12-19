@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { ProposalList, ProposalItem } from "@/components/ProposalList";
 import { WorkArea } from "@/components/WorkArea";
@@ -15,18 +15,21 @@ import { MeetingRoom } from "@/components/MeetingRoom";
 import { ClientsView } from "@/components/ClientsView";
 import {
   getProposals,
-  getAgents,
   updateProposalDraft,
   approveProposal,
   rejectProposal,
-  toggleAgentActive,
-  saveAgentDirectives,
-  runAgentAutonomousTask,
-  triggerMockProposal,
-  createProductionWorkspace
-} from "@/app/actions";
+  triggerMockProposal
+} from "@/app/actions/proposals";
+import { getAgents, toggleAgentActive, saveAgentDirectives, runAgentAutonomousTask } from "@/app/actions/agents";
+import { getWorkspaceState, completeOnboarding, saveBrainContent } from "@/app/actions/workspace";
+import { signOut } from "@/app/actions/auth";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { TourProvider, useTour } from "@/components/tour/TourProvider";
+
+interface Notice {
+  kind: "info" | "error";
+  text: string;
+}
 
 export default function DashboardPage() {
   const [tab, setTab] = useState<string>("dashboard");
@@ -37,29 +40,26 @@ export default function DashboardPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [cmdKOpen, setCmdKOpen] = useState(false);
   const [rejectionId, setRejectionId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
-  // Workspace Mode State
+  // Workspace state comes from the server (it used to be kept in localStorage, which any visitor could edit).
   const [isDemo, setIsDemo] = useState(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
+  const [tourCompleted, setTourCompleted] = useState(true);
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [integrations, setIntegrations] = useState({ ai: false, email: false });
 
-  // App Data & Settings State
   const [agents, setAgents] = useState<AgentProfile[]>([]);
-  const [knowledgeBase, setKnowledgeBase] = useState(
-    "# clownfounder Company Guidelines\n\n## 1. Refund Policy\nWe process refunds for duplicate charges within 14 days of the transaction.\n\n## 2. Retainer Rules\nBug fixes are IN SCOPE. Custom redesigns generate $1,200 Change Orders."
-  );
-  const [stripeKey, setStripeKey] = useState("");
-  const [resendKey, setResendKey] = useState("");
-  const [geminiKey, setGeminiKey] = useState("");
+  const [knowledgeBase, setKnowledgeBase] = useState("");
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const brainSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Theme mode state ("dark" | "light" | "system")
+  // Theme is a pure UI preference, so localStorage is the right home for it.
   const [themeMode, setThemeMode] = useState<"dark" | "light" | "system">("dark");
 
   useEffect(() => {
-    const saved = localStorage.getItem("clownfounder_theme") as "dark" | "light" | "system";
-    if (saved) {
-      setThemeMode(saved);
-    }
+    const saved = localStorage.getItem("clownfounder_theme") as "dark" | "light" | "system" | null;
+    if (saved) setThemeMode(saved);
   }, []);
 
   useEffect(() => {
@@ -74,114 +74,92 @@ export default function DashboardPage() {
     }
   }, [themeMode]);
 
-  useEffect(() => {
-    try {
-      const gKey = localStorage.getItem("clownfounder_gemini_key") || "";
-      const sKey = localStorage.getItem("clownfounder_stripe_key") || "";
-      const rKey = localStorage.getItem("clownfounder_resend_key") || "";
-      if (gKey) setGeminiKey(gKey);
-      if (sKey) setStripeKey(sKey);
-      if (rKey) setResendKey(rKey);
-    } catch (err) {
-      console.error("Failed loading saved keys:", err);
-    }
+  const showNotice = useCallback((n: Notice) => {
+    setNotice(n);
+    setTimeout(() => setNotice((cur) => (cur === n ? null : cur)), 6000);
   }, []);
 
-  const handleUpdateGeminiKey = (key: string) => {
-    setGeminiKey(key);
-    try {
-      localStorage.setItem("clownfounder_gemini_key", key);
-    } catch {}
-  };
+  const goToSignIn = useCallback(() => {
+    window.location.href = "/?auth=signin";
+  }, []);
 
-  const handleUpdateStripeKey = (key: string) => {
-    setStripeKey(key);
+  const refreshData = useCallback(async () => {
     try {
-      localStorage.setItem("clownfounder_stripe_key", key);
-    } catch {}
-  };
-
-  const handleUpdateResendKey = (key: string) => {
-    setResendKey(key);
-    try {
-      localStorage.setItem("clownfounder_resend_key", key);
-    } catch {}
-  };
-
-  // Synchronize SQLite data on load
-  const refreshData = async (demoMode: boolean = false) => {
-    try {
-      const pList = await getProposals(demoMode);
-      const aList = await getAgents();
-      
-      setProposals(
-        pList.map((p) => ({
-          ...p,
-          createdAt: new Date(p.createdAt),
-          stripePlan: p.id === "proposal-2" ? "Premium Enterprise ($299/mo)" : "Team Subscriber ($99/mo)",
-          stripeLTV: p.id === "proposal-1" ? 148 : p.id === "proposal-2" ? 1800 : 590
-        }))
-      );
+      const [pList, aList] = await Promise.all([getProposals(), getAgents()]);
+      setProposals(pList.map((p) => ({ ...p, createdAt: new Date(p.createdAt) })));
       setAgents(
         aList.map((a) => ({
           ...a,
-          logs: (a.logs || []).map((l: LogEntry) => ({
+          logs: (a.logs || []).map((l) => ({
             ...l,
-            status: (l.status as "success" | "running" | "paused") || "success"
+            status: (l.status as LogEntry["status"]) || "success"
           }))
         }))
       );
     } catch (err) {
-      console.error("Failed loading SQLite database values:", err);
+      console.error("Failed loading workspace data:", err);
+      showNotice({ kind: "error", text: "Couldn't load your data. Please refresh, or sign in again if your session expired." });
+    }
+  }, [showNotice]);
+
+  // Initial load: ask the server who/what this session is.
+  useEffect(() => {
+    (async () => {
+      try {
+        const ws = await getWorkspaceState();
+        setIsDemo(ws.isDemo);
+        setWorkspaceName(ws.name);
+        setOnboardingCompleted(ws.onboardingCompleted);
+        setTourCompleted(ws.tourCompleted);
+        setKnowledgeBase(ws.brainContent);
+        setIntegrations(ws.integrations);
+        if (ws.onboardingCompleted) await refreshData();
+      } catch (err) {
+        console.error(err);
+        goToSignIn();
+      }
+    })();
+  }, [refreshData, goToSignIn]);
+
+  const handleOnboardingComplete = async (setupData: Parameters<typeof completeOnboarding>[0]) => {
+    try {
+      await completeOnboarding(setupData);
+      const ws = await getWorkspaceState();
+      setWorkspaceName(ws.name);
+      setKnowledgeBase(ws.brainContent);
+      setOnboardingCompleted(true);
+      setTourCompleted(false);
+      await refreshData();
+    } catch (err) {
+      console.error("Error completing onboarding:", err);
+      showNotice({ kind: "error", text: "Couldn't save your company setup. Please try again." });
     }
   };
 
-  // Check URL parameters & local mode for Demo vs Production Onboarding
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const modeParam = params.get("mode");
+  const handleSignOut = async () => {
+    await signOut();
+    window.location.href = "/";
+  };
 
-    if (modeParam === "demo" || localStorage.getItem("clownfounder_mode") === "demo") {
-      setIsDemo(true);
-      setOnboardingCompleted(true);
-      refreshData(true);
-    } else {
-      const isCompleted = localStorage.getItem("clownfounder_onboarding_completed") === "true";
-      setOnboardingCompleted(isCompleted);
-      refreshData(false);
-    }
-  }, []);
-
-  const handleOnboardingComplete = async (setupData: Parameters<typeof createProductionWorkspace>[0]) => {
-    try {
-      await createProductionWorkspace(setupData);
-      if (setupData.brainContent) {
-        setKnowledgeBase(setupData.brainContent);
-      }
-      localStorage.setItem("clownfounder_onboarding_completed", "true");
-      localStorage.removeItem("clownfounder_mode");
-      setOnboardingCompleted(true);
-      setIsDemo(false);
-      refreshData(false);
-    } catch (err) {
-      console.error("Error creating production workspace:", err);
-      localStorage.setItem("clownfounder_onboarding_completed", "true");
-      setOnboardingCompleted(true);
-      refreshData(false);
-    }
+  // Company Brain edits are saved to the server (debounced) instead of living only in page state.
+  const handleKnowledgeBaseChange = (value: string) => {
+    setKnowledgeBase(value);
+    if (brainSaveTimer.current) clearTimeout(brainSaveTimer.current);
+    brainSaveTimer.current = setTimeout(() => {
+      saveBrainContent(value).catch(() => showNotice({ kind: "error", text: "Couldn't save Company Brain changes." }));
+    }, 800);
   };
 
   const handleToggleActive = async (id: string) => {
     const target = agents.find((a) => a.id === id);
     if (!target) return;
     try {
-      setAgents((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, isActive: !a.isActive } : a))
-      );
+      setAgents((prev) => prev.map((a) => (a.id === id ? { ...a, isActive: !a.isActive } : a)));
       await toggleAgentActive(id, !target.isActive);
       await refreshData();
     } catch (err) {
       console.error(err);
+      await refreshData();
     }
   };
 
@@ -191,6 +169,7 @@ export default function DashboardPage() {
       await refreshData();
     } catch (err) {
       console.error(err);
+      showNotice({ kind: "error", text: "Couldn't save directives." });
     }
   };
 
@@ -200,50 +179,48 @@ export default function DashboardPage() {
       await refreshData();
     } catch (err) {
       console.error("Failed running agent task:", err);
+      showNotice({ kind: "error", text: err instanceof Error ? err.message : "The task couldn't be run." });
     }
   };
 
   // Auto-select first item if selection becomes invalid
   useEffect(() => {
-    if (pendingProposals.length > 0 && (!selectedId || !pendingProposals.find(p => p.id === selectedId))) {
+    if (pendingProposals.length > 0 && (!selectedId || !pendingProposals.find((p) => p.id === selectedId))) {
       setSelectedId(pendingProposals[0].id);
     } else if (pendingProposals.length === 0) {
       setSelectedId(null);
     }
   }, [proposals, selectedId]);
 
-  // Navigate selection triggers
   const handleNext = () => {
     if (pendingProposals.length === 0 || tab !== "inbox") return;
     const currentIndex = pendingProposals.findIndex((p) => p.id === selectedId);
-    if (currentIndex < pendingProposals.length - 1) {
-      setSelectedId(pendingProposals[currentIndex + 1].id);
-    }
+    if (currentIndex < pendingProposals.length - 1) setSelectedId(pendingProposals[currentIndex + 1].id);
   };
 
   const handlePrev = () => {
     if (pendingProposals.length === 0 || tab !== "inbox") return;
     const currentIndex = pendingProposals.findIndex((p) => p.id === selectedId);
-    if (currentIndex > 0) {
-      setSelectedId(pendingProposals[currentIndex - 1].id);
-    }
+    if (currentIndex > 0) setSelectedId(pendingProposals[currentIndex - 1].id);
   };
 
-  // Process proposal triages with spring animation slides
+  // Approving now really sends the email, so the outcome (sent / not configured / failed) is shown to the founder.
   const dismissProposal = async (id: string, nextStatus: "APPROVED" | "REJECTED", feedback?: string) => {
     setDismissingId(id);
-    
+
     setTimeout(async () => {
       try {
         if (nextStatus === "APPROVED") {
-          await approveProposal(id);
+          const result = await approveProposal(id);
+          showNotice(result.success ? { kind: "info", text: result.message } : { kind: "error", text: result.error });
         } else {
           await rejectProposal(id, feedback || "Archived by user");
         }
-        await refreshData();
       } catch (err) {
         console.error(err);
+        showNotice({ kind: "error", text: "That action failed. Please try again." });
       } finally {
+        await refreshData();
         setDismissingId(null);
       }
     }, 250);
@@ -265,7 +242,6 @@ export default function DashboardPage() {
     setRejectionId(null);
   };
 
-  // Keyboard shortcut listener
   useKeyboard({
     onApprove: handleApprove,
     onReject: handleReject,
@@ -289,24 +265,37 @@ export default function DashboardPage() {
       await refreshData();
     } catch (err) {
       console.error(err);
+      showNotice({ kind: "error", text: "Couldn't save the draft: it may already have been processed." });
+      await refreshData();
     }
   };
 
-  // Mock triggers settings handler
+  // Simulated inbound emails exist only in the demo workspace (enforced on the server too).
   const handleTriggerMock = async (template: string) => {
+    if (!isDemo) return;
     try {
       const created = await triggerMockProposal(template);
       await refreshData();
       setSelectedId(created.id);
     } catch (err) {
-      console.error("Failed triggering mock webhook item:", err);
+      console.error("Failed triggering simulated email:", err);
     }
   };
 
   const selectedProposal = proposals.find((p) => p.id === selectedId) || null;
-  const activeAgent = (tab && typeof tab === "string" && (tab.startsWith("agent-") || tab.startsWith("agent_")))
-    ? agents.find((a) => a.id === tab.replace("agent-", "").replace("agent_", ""))
-    : null;
+  const activeAgent =
+    tab && typeof tab === "string" && (tab.startsWith("agent-") || tab.startsWith("agent_"))
+      ? agents.find((a) => a.id === tab.replace("agent-", "").replace("agent_", "")) ||
+        agents.find((a) => a.id === tab)
+      : null;
+
+  if (onboardingCompleted === null) {
+    return (
+      <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-xs text-[#a1a1aa] font-mono">
+        Loading workspace...
+      </div>
+    );
+  }
 
   if (onboardingCompleted === false) {
     return <OnboardingWizard onComplete={handleOnboardingComplete} />;
@@ -314,47 +303,35 @@ export default function DashboardPage() {
 
   return (
     <TourProvider setTab={setTab} currentTab={tab}>
-      <TourAutoStarter autoStart={onboardingCompleted === true} />
+      <TourAutoStarter autoStart={!tourCompleted && !isDemo} />
       <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#09090b]">
-        {/* Demo Workspace Banner */}
         {isDemo && (
           <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-300 font-mono flex items-center justify-between z-40 shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span>🧪 DEMO WORKSPACE ACTIVE — Exploring Sample Company Data</span>
+              <span>DEMO WORKSPACE: shared sample data. Nothing here is real and no emails are sent.</span>
             </div>
             <button
-              onClick={() => {
-                localStorage.removeItem("clownfounder_mode");
-                localStorage.removeItem("clownfounder_onboarding_completed");
-                window.location.href = "/dashboard";
-              }}
+              onClick={handleSignOut}
               className="px-2.5 py-1 rounded bg-amber-500 text-black font-bold text-[11px] hover:bg-amber-400 transition-colors cursor-pointer"
             >
-              Exit Demo & Build Real Company →
+              Leave demo & create your own workspace →
             </button>
           </div>
         )}
 
         <div className="app-container flex-1 overflow-hidden">
-          {/* Sidebar Navigation */}
           <Sidebar
             currentTab={tab}
             setTab={setTab}
             pendingCount={pendingProposals.length}
             agents={agents}
+            userLabel={workspaceName}
+            onSignOut={handleSignOut}
           />
 
-          {/* Dashboard View */}
-          {tab === "dashboard" && (
-            <DashboardView
-              proposals={proposals}
-              agents={agents}
-              setTab={setTab}
-            />
-          )}
+          {tab === "dashboard" && <DashboardView proposals={proposals} agents={agents} setTab={setTab} />}
 
-          {/* Main workspace splits */}
           {tab === "inbox" && (
             <>
               <ProposalList
@@ -375,30 +352,17 @@ export default function DashboardPage() {
             </>
           )}
 
-          {tab === "clients" && (
-            <ClientsView setTab={setTab} />
-          )}
+          {tab === "clients" && <ClientsView setTab={setTab} />}
 
-          {tab === "brain" && (
-            <BrainView
-              knowledgeBase={knowledgeBase}
-              setKnowledgeBase={setKnowledgeBase}
-            />
-          )}
+          {tab === "brain" && <BrainView knowledgeBase={knowledgeBase} setKnowledgeBase={handleKnowledgeBaseChange} />}
 
-          {(tab === "meeting" || tab === "meetings") && (
-            <MeetingRoom agents={agents} />
-          )}
+          {(tab === "meeting" || tab === "meetings") && <MeetingRoom agents={agents} />}
 
           {tab === "settings" && (
             <MockTriggers
               onTriggerMock={handleTriggerMock}
-              geminiKey={geminiKey}
-              setGeminiKey={handleUpdateGeminiKey}
-              stripeKey={stripeKey}
-              setStripeKey={handleUpdateStripeKey}
-              resendKey={resendKey}
-              setResendKey={handleUpdateResendKey}
+              integrations={integrations}
+              isDemo={isDemo}
               themeMode={themeMode}
               setThemeMode={setThemeMode}
             />
@@ -413,7 +377,6 @@ export default function DashboardPage() {
             />
           )}
 
-          {/* Command Menu Overlay */}
           <CommandBar
             isOpen={cmdKOpen}
             onClose={() => setCmdKOpen(false)}
@@ -421,7 +384,6 @@ export default function DashboardPage() {
             onTriggerMock={handleTriggerMock}
           />
 
-          {/* Rejection Feedback Modal */}
           <RejectionPanel
             isOpen={rejectionId !== null}
             onClose={() => setRejectionId(null)}
@@ -429,6 +391,19 @@ export default function DashboardPage() {
             onSkip={() => handleConfirmRejection("Skipped explanation")}
           />
         </div>
+
+        {notice && (
+          <div
+            role="status"
+            className={`fixed bottom-6 right-6 z-[999] max-w-sm px-4 py-3 rounded-lg border text-xs shadow-xl ${
+              notice.kind === "error"
+                ? "bg-red-500/10 border-red-500/40 text-red-200"
+                : "bg-[#121215] border-[#27272a] text-[#fafafa]"
+            }`}
+          >
+            {notice.text}
+          </div>
+        )}
       </div>
     </TourProvider>
   );
@@ -438,16 +413,10 @@ function TourAutoStarter({ autoStart }: { autoStart: boolean }) {
   const { startTour } = useTour();
   useEffect(() => {
     if (autoStart) {
-      const tourDone = localStorage.getItem("clownfounder_tour_completed") === "true";
-      if (!tourDone) {
-        const timer = setTimeout(() => {
-          startTour();
-        }, 400);
-        return () => clearTimeout(timer);
-      }
+      const timer = setTimeout(() => startTour(), 400);
+      return () => clearTimeout(timer);
     }
   }, [autoStart, startTour]);
 
   return null;
 }
-

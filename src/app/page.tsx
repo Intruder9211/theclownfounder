@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ClownAiLogoMark } from "./components/ClownAiLogoMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { signIn, signUp, startDemo } from "@/app/actions/auth";
 
 // Intersection Observer Scroll Reveal Wrapper
 function ScrollReveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -257,21 +258,18 @@ export default function LandingPage() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
   const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
   const [authCompany, setAuthCompany] = useState("");
   const [authError, setAuthError] = useState("");
-  const [registeredEmails, setRegisteredEmails] = useState<string[]>([]);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [approvedPreview, setApprovedPreview] = useState(false);
 
+  // proxy.ts sends signed-out visitors here as /?auth=signin
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("clownfounder_registered_emails");
-      if (stored) {
-        setRegisteredEmails(JSON.parse(stored));
-      }
-    } catch (e) {
-      console.error("Failed to load registered users:", e);
+    if (new URLSearchParams(window.location.search).get("auth") === "signin") {
+      setAuthMode("signin");
+      setShowAuthModal(true);
     }
   }, []);
 
@@ -300,65 +298,53 @@ export default function LandingPage() {
   ]);
 
   const [newReview, setNewReview] = useState({ name: "", company: "", text: "" });
-  const [portalRole, setPortalRole] = useState<"founder" | "client">("founder");
-
   const handleOpenAuth = (mode: "signup" | "signin") => {
     setAuthMode(mode);
     setAuthError("");
     setShowAuthModal(true);
   };
 
-  const handleAuthSubmit = (e: React.FormEvent) => {
+  // Real authentication: the server checks the password and sets a signed, httpOnly session cookie.
+  // Nothing about identity is stored in (or trusted from) the browser.
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
-
-    const normalizedEmail = authEmail.trim().toLowerCase();
-    if (!normalizedEmail) {
-      setAuthError("Please enter a valid email address.");
-      return;
-    }
-
-    const isRegistered = registeredEmails.includes(normalizedEmail);
-
-    if (authMode === "signin") {
-      if (!isRegistered) {
-        setAuthError("No account found for this email. New users cannot Sign In — please Sign Up first.");
-        return;
-      }
-    } else {
-      if (isRegistered) {
-        setAuthError("An account with this email already exists. Returning users cannot Sign Up again — please Sign In instead.");
-        return;
-      }
-      const updatedList = [...registeredEmails, normalizedEmail];
-      setRegisteredEmails(updatedList);
-      try {
-        localStorage.setItem("clownfounder_registered_emails", JSON.stringify(updatedList));
-      } catch (err) {
-        console.error("Error saving registered user:", err);
-      }
-    }
-
-    try {
-      localStorage.setItem(
-        "clownfounder_current_user",
-        JSON.stringify({ email: normalizedEmail, company: authCompany, role: portalRole })
-      );
-      localStorage.setItem("clownfounder_portal_role", portalRole);
-    } catch (err) {
-      console.error("Error saving current user:", err);
-    }
-
     setIsAuthenticating(true);
-    setTimeout(() => {
-      setIsAuthenticating(false);
-      setShowAuthModal(false);
-      if (portalRole === "client") {
-        router.push("/client");
+    try {
+      const result =
+        authMode === "signin"
+          ? await signIn({ email: authEmail, password: authPassword })
+          : await signUp({ email: authEmail, password: authPassword, company: authCompany });
+      if (result.ok) {
+        router.push(result.redirectTo);
+        router.refresh();
       } else {
-        router.push("/dashboard");
+        setAuthError(result.error);
       }
-    }, 700);
+    } catch {
+      setAuthError("Something went wrong. Please try again.");
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleStartDemo = async () => {
+    setIsAuthenticating(true);
+    try {
+      const result = await startDemo();
+      if (result.ok) {
+        router.push(result.redirectTo);
+        router.refresh();
+      } else {
+        setAuthError(result.error);
+        setShowAuthModal(true);
+      }
+    } catch {
+      setAuthError("Couldn't start the demo. Please try again.");
+      setShowAuthModal(true);
+    } finally {
+      setIsAuthenticating(false);
+    }
   };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
@@ -498,13 +484,15 @@ export default function LandingPage() {
                 <span>Sign Up & Access Dashboard</span>
                 <ArrowRight size={16} />
               </button>
-              <Link 
-                href="/dashboard?mode=demo" 
-                className="w-full sm:w-auto px-6 py-3.5 bg-[#121215] text-[#d4d4d8] border border-[#27272a] hover:text-[#fafafa] hover:border-[#3f3f46] font-semibold text-sm rounded-md transition-all flex items-center justify-center gap-2 hover:scale-105 cursor-pointer"
+              <button
+                type="button"
+                onClick={handleStartDemo}
+                disabled={isAuthenticating}
+                className="w-full sm:w-auto px-6 py-3.5 bg-[#121215] text-[#d4d4d8] border border-[#27272a] hover:text-[#fafafa] hover:border-[#3f3f46] font-semibold text-sm rounded-md transition-all flex items-center justify-center gap-2 hover:scale-105 cursor-pointer disabled:opacity-50"
               >
                 <Play size={14} />
                 Explore Live UI Demo
-              </Link>
+              </button>
             </div>
           </ScrollReveal>
 
@@ -1004,84 +992,60 @@ export default function LandingPage() {
             )}
 
             <form onSubmit={handleAuthSubmit} className="space-y-6">
-              {/* Portal Selector */}
-              <div className="space-y-2 text-left">
-                <label className="text-xs font-mono text-[#a1a1aa] uppercase tracking-wider block font-semibold">
-                  Select Portal Destination
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setPortalRole("founder")}
-                    className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all cursor-pointer ${
-                      portalRole === "founder"
-                        ? "bg-indigo-500/10 border-indigo-500 text-[#fafafa] shadow-md"
-                        : "bg-[#09090b] border-[#27272a] text-[#71717a] hover:border-[#3f3f46] hover:text-[#a1a1aa]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#fafafa] flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
-                        <span>Founder Portal</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                        /dashboard
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                      Full AI Executive Team, P&L Accounting, Company Brain & Delivery Approvals.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPortalRole("client")}
-                    className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all cursor-pointer ${
-                      portalRole === "client"
-                        ? "bg-emerald-500/10 border-emerald-500 text-[#fafafa] shadow-md"
-                        : "bg-[#09090b] border-[#27272a] text-[#71717a] hover:border-[#3f3f46] hover:text-[#a1a1aa]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
-                        <span>Client Portal</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        /client
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                      Lightweight Progress Tracker, Dedicated Support AI Chat & Proposals Review.
-                    </p>
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-mono text-[#a1a1aa]">Work Email</label>
+                  <label htmlFor="auth-email" className="text-xs font-mono text-[#a1a1aa]">Work Email</label>
                   <input
+                    id="auth-email"
                     type="email"
                     required
+                    autoComplete="email"
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder={portalRole === "client" ? "sarah@acme-corp.com" : "founder@company.com"}
+                    placeholder="you@company.com"
                     className="w-full px-4 py-3 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500 transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-mono text-[#a1a1aa]">Company Name</label>
+                  <label htmlFor="auth-password" className="text-xs font-mono text-[#a1a1aa]">
+                    Password{authMode === "signup" ? " (min. 10 characters)" : ""}
+                  </label>
                   <input
-                    type="text"
+                    id="auth-password"
+                    type="password"
                     required
-                    value={authCompany}
-                    onChange={(e) => setAuthCompany(e.target.value)}
-                    placeholder="Acme Corp"
+                    minLength={authMode === "signup" ? 10 : 1}
+                    maxLength={128}
+                    autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500 transition-colors"
                   />
                 </div>
+
+                {authMode === "signup" && (
+                  <div className="space-y-1.5 text-left">
+                    <label htmlFor="auth-company" className="text-xs font-mono text-[#a1a1aa]">Company Name</label>
+                    <input
+                      id="auth-company"
+                      type="text"
+                      required
+                      maxLength={100}
+                      autoComplete="organization"
+                      value={authCompany}
+                      onChange={(e) => setAuthCompany(e.target.value)}
+                      placeholder="Acme Corp"
+                      className="w-full px-4 py-3 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
+                )}
+
+                {authMode === "signin" && (
+                  <p className="text-[11px] text-[#71717a] text-left leading-relaxed">
+                    Client of an agency? Sign in with the email they invited. If you haven&apos;t set a password yet, use the invitation link they sent you.
+                  </p>
+                )}
               </div>
 
               <button
@@ -1089,11 +1053,7 @@ export default function LandingPage() {
                 disabled={isAuthenticating}
                 className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {isAuthenticating
-                  ? "Authenticating Workspace..."
-                  : authMode === "signup"
-                  ? `Sign Up & Open ${portalRole === "client" ? "Client Portal" : "Founder Portal"}`
-                  : `Sign In & Open ${portalRole === "client" ? "Client Portal" : "Founder Portal"}`}
+                {isAuthenticating ? "Please wait..." : authMode === "signup" ? "Create Account" : "Sign In"}
               </button>
             </form>
           </div>

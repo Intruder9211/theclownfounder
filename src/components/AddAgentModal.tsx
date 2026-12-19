@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X, Cpu, Sparkles, CheckCircle2 } from "lucide-react";
-import { createCustomAgent } from "@/app/actions";
+import { createCustomAgent } from "@/app/actions/agents";
 
 interface AddAgentModalProps {
   isOpen: boolean;

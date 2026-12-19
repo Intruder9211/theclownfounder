@@ -14,13 +14,12 @@ import {
   Check
 } from "lucide-react";
 import { AgentProfile } from "./AgentView";
-import { 
-  getMeetings, 
-  createMeeting, 
-  completeMeeting, 
-  sendHuddleMessageAndGetResponse,
-  sendMeetingMessage
-} from "@/app/actions";
+import {
+  getMeetings,
+  createMeeting,
+  completeMeeting,
+  sendHuddleMessageAndGetResponse
+} from "@/app/actions/meetings";
 
 interface MeetingRoomProps {
   agents: AgentProfile[];
@@ -128,25 +127,7 @@ export function MeetingRoom({ agents }: MeetingRoomProps) {
       setSelectedAgentId("");
       setCustomParticipants([]);
       
-      // Post initial greeting message from the summoned AIs using local constants
-      const greetingText = activeHuddleType === "all-hands"
-        ? "AI Company Huddle Room active. All departments online. State your agenda, Founder."
-        : activeHuddleType === "custom"
-        ? `Custom sync room active with departments: ${activeCustomParticipants.map(id => agents.find(a => a.id === id)?.name || id).join(", ")}. Online and ready.`
-        : `${agents.find(a => a.id === activeAgentId)?.name || "Agent"} online. Sync initiated. What directives would you like to review?`;
-      
-      const greetingSenderId = activeHuddleType === "all-hands" 
-        ? "ceo-assistant" 
-        : activeHuddleType === "custom" 
-        ? activeCustomParticipants[0] 
-        : activeAgentId;
-      const greetingSenderName = activeHuddleType === "all-hands" 
-        ? "CEO Assistant AI" 
-        : activeHuddleType === "custom" 
-        ? (agents.find(a => a.id === activeCustomParticipants[0])?.name || "Agent AI") 
-        : (agents.find(a => a.id === activeAgentId)?.name || "Agent AI");
-
-      await sendMeetingMessage(created.id, greetingSenderId, greetingSenderName, greetingText);
+      // The opening message is written by the server (it can't be posted from the browser).
       await refreshMeetings();
       setSelectedMeetingId(created.id);
     } catch (err) {

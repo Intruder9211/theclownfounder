@@ -13,7 +13,7 @@ This document stores the permanent development rules, design philosophies, and a
 
 ## 2. Technical Stack & Clean Architecture
 *   **Frontend**: Next.js App Router, TypeScript, React Server Components.
-*   **Backend & APIs**: Next.js Server Actions, SQLite (via Prisma ORM) for zero-dependency local storage.
+*   **Backend & APIs**: Next.js Server Actions, PostgreSQL via Prisma ORM (`prisma/migrations` is the source of truth; never `db push` in production). Integration tests run on in-process Postgres (PGlite).
 *   **Agent Engine**: Vanilla SDK calls with strict `zod` schema definitions for structured outputs. Avoid heavy agent libraries like LangChain or CrewAI.
 *   **Design system**: Vanilla CSS HSL tokens, 8px layout grid, 0.5px borders, Geist/Inter typography, and cubic-bezier spring animations.
 
@@ -52,3 +52,16 @@ Our MVP scope is limited to the single-loop:
 7.  **Brain Page** (Shared company memory: docs, known bugs, FAQs, pricing guidelines).
 8.  **AI Employee Status Dashboard** (Status, tasks, accuracy, activity logs, memory states).
 9.  **Multi-Agent Coordination** (Sequential agent workflow executions).
+
+---
+
+## 6. Security Rules (PERMANENT)
+Every server action is a public HTTP endpoint. Treat the browser as hostile.
+1.  **Authorize first.** The first line of every exported server action is `requireFounder()` or `requireClient()` (`src/lib/auth/guards.ts`). The only exceptions are the auth entry points in `src/app/actions/auth.ts`, which rate-limit instead.
+2.  **Tenant scope comes from the session, never from arguments.** Filter every query by the session's `workspaceId` (and `clientId` for clients). Prefer `updateMany`/`findFirst` with `{ id, workspaceId }` over `update`/`findUnique` by id alone.
+3.  **Validate all input with zod** (`src/lib/validation.ts`) with length caps. User-supplied URLs go through `safeHttpUrl` before they can reach an `href`.
+4.  **No invented data.** Never return or store fabricated metrics, files, invoices, or "email sent" claims. If an integration isn't configured, say so.
+5.  **No in-memory or module-level state** for anything users create (serverless instances don't share it). Persist to the database.
+6.  **No secrets in the browser.** API keys live in server env vars only (`src/lib/env.ts`).
+7.  **AI output is data, never authority.** Fence untrusted text with `untrusted()`, validate structured output with zod, never let model output trigger a side effect or choose who "speaks".
+8.  **Every new attack surface gets an integration test** in `src/server/integration.test.ts`.

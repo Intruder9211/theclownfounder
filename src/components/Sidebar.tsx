@@ -7,9 +7,11 @@ interface SidebarProps {
   setTab: (tab: string) => void;
   pendingCount: number;
   agents: any[];
+  userLabel?: string;
+  onSignOut?: () => void;
 }
 
-export function Sidebar({ currentTab, setTab, pendingCount, agents }: SidebarProps) {
+export function Sidebar({ currentTab, setTab, pendingCount, agents, userLabel, onSignOut }: SidebarProps) {
   const [width, setWidth] = useState<number>(240);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const isExpanded = width > 300;
@@ -333,9 +335,19 @@ export function Sidebar({ currentTab, setTab, pendingCount, agents }: SidebarPro
           <span>System Settings</span>
         </button>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingLeft: "12px" }}>
-          <ShieldCheck size={12} style={{ color: "hsl(var(--success))" }} />
-          <span style={{ fontSize: "11px", color: "hsl(var(--text-dim))" }}>Local SQLite Sandbox</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", paddingLeft: "12px", paddingRight: "12px" }}>
+          <ShieldCheck size={12} style={{ color: "hsl(var(--success))", flexShrink: 0 }} />
+          <span style={{ fontSize: "11px", color: "hsl(var(--text-dim))", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>
+            {userLabel || "Signed in"}
+          </span>
+          {onSignOut && (
+            <button
+              onClick={onSignOut}
+              style={{ fontSize: "11px", color: "hsl(var(--text-muted))", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", flexShrink: 0 }}
+            >
+              Sign out
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { UserCheck, Activity, Terminal, Shield, Play, Pause, FileCode, Send, MessageSquare, Zap, Loader2, BarChart2, TrendingUp, DollarSign, Share2, Layers, Search, Plus } from "lucide-react";
-import { 
-  getOrCreateDirectChat, 
-  sendHuddleMessageAndGetResponse, 
-  getExecutiveDashboardsData, 
-  addSalesLead, 
-  addMarketingPost, 
-  addAnalyticsInsight, 
+import { getOrCreateDirectChat, sendHuddleMessageAndGetResponse } from "@/app/actions/meetings";
+import {
+  getExecutiveDashboardsData,
+  addSalesLead,
+  addMarketingPost,
+  addAnalyticsInsight,
   addLegalAuditLog,
   addResearchNote,
   addChiefMemo,
   addProjectMilestone,
   addSupportFaq,
   addDeveloperCommit
-} from "@/app/actions";
+} from "@/app/actions/departments";
 
 export interface LogEntry {
   id?: string;

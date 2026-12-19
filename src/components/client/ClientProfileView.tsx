@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { User, Building, Mail, Phone, Globe, Lock, Bell, Check } from "lucide-react";
-import { updateClientProfileDetails } from "@/app/actions";
+import { updateClientProfileDetails } from "@/app/actions/portal";
 
 interface ClientProfileViewProps {
   client: any;
@@ -27,7 +27,7 @@ export function ClientProfileView({ client, clientEmail, onRefresh }: ClientProf
     setSuccessMsg("");
 
     try {
-      await updateClientProfileDetails(clientEmail, {
+      await updateClientProfileDetails({
         name,
         phone,
         website

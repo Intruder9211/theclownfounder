@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { FileCheck2, Check, X, MessageSquare, Send, CheckCircle2, Clock } from "lucide-react";
-import { clientApproveProposal, clientRejectProposal } from "@/app/actions";
+import { clientRespondToProposal } from "@/app/actions/portal";
 
 interface ClientProposalsViewProps {
   proposals: any[];
@@ -23,7 +23,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
     if (!selectedProposal) return;
     try {
       setIsSubmitting(true);
-      await clientApproveProposal(selectedProposal.id, commentText);
+      await clientRespondToProposal(selectedProposal.id, "APPROVED", commentText);
       setIsSubmitting(false);
       setCommentText("");
       onRefresh();
@@ -37,7 +37,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
     if (!selectedProposal) return;
     try {
       setIsSubmitting(true);
-      await clientRejectProposal(selectedProposal.id, commentText);
+      await clientRespondToProposal(selectedProposal.id, "REJECTED", commentText);
       setIsSubmitting(false);
       setCommentText("");
       onRefresh();
