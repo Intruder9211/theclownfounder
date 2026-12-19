@@ -174,7 +174,7 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                   fontWeight: 700,
                   cursor: isRunningTask ? "wait" : "pointer",
                   border: "none",
-                  boxShadow: "0 0 15px rgba(99, 102, 241, 0.4)",
+                  boxShadow: "0 0 15px rgba(249, 115, 22, 0.4)",
                   transition: "all 0.15s ease"
                 }}
               >
@@ -322,11 +322,11 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
             
             {/* Sales AI Spreadsheet Lead Sheet */}
             {(agent.id.includes("sales") || agent.id.includes("commercial")) && dashData?.salesLeads && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Search size={16} className="text-amber-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Sales AI: Prospecting Lead Sheet</h3>
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Sales AI: Prospecting Lead Sheet</h3>
                   </div>
                   <span className="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/20">
                     Targeted from Company Brain Services
@@ -334,11 +334,11 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                 </div>
 
                 {/* Founder Manual Lead Creation Form */}
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] flex flex-wrap items-center gap-2">
-                  <input type="text" id="manual-lead-company" placeholder="Company (e.g. Acme Corp)" className="px-2.5 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-amber-500" />
-                  <input type="text" id="manual-lead-contact" placeholder="Contact Person" className="px-2.5 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-amber-500" />
-                  <input type="email" id="manual-lead-email" placeholder="Email Address" className="px-2.5 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-amber-500" />
-                  <input type="text" id="manual-lead-service" placeholder="Service (e.g. WordPress Integration)" className="px-2.5 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] flex-1 focus:outline-hidden focus:border-amber-500" />
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] flex flex-wrap items-center gap-2">
+                  <input type="text" id="manual-lead-company" placeholder="Company (e.g. Acme Corp)" className="px-2.5 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-amber-500" />
+                  <input type="text" id="manual-lead-contact" placeholder="Contact Person" className="px-2.5 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-amber-500" />
+                  <input type="email" id="manual-lead-email" placeholder="Email Address" className="px-2.5 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-amber-500" />
+                  <input type="text" id="manual-lead-service" placeholder="Service (e.g. WordPress Integration)" className="px-2.5 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] flex-1 focus:outline-hidden focus:border-amber-500" />
                   <button
                     type="button"
                     onClick={async () => {
@@ -360,10 +360,10 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                   </button>
                 </div>
                 
-                <div className="overflow-x-auto border border-[#27272a] rounded-lg">
+                <div className="overflow-x-auto border border-[#2f2a26] rounded-lg">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#18181b] text-[11px] font-mono text-[#a1a1aa] border-b border-[#27272a]">
+                      <tr className="bg-[#211e1b] text-[11px] font-mono text-[#b3a899] border-b border-[#2f2a26]">
                         <th className="p-3">COMPANY</th>
                         <th className="p-3">CONTACT</th>
                         <th className="p-3">TARGET SERVICE</th>
@@ -371,12 +371,12 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                         <th className="p-3">STATUS</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272a] text-[#fafafa]">
+                    <tbody className="divide-y divide-[#2f2a26] text-[#f7f2ea]">
                       {dashData.salesLeads.map((lead: any) => (
-                        <tr key={lead.id} className="hover:bg-[#18181b]/50">
+                        <tr key={lead.id} className="hover:bg-[#211e1b]/50">
                           <td className="p-3 font-semibold">{lead.company}</td>
-                          <td className="p-3 text-[#a1a1aa]">{lead.contact} ({lead.email})</td>
-                          <td className="p-3 text-indigo-400">{lead.service}</td>
+                          <td className="p-3 text-[#b3a899]">{lead.contact} ({lead.email})</td>
+                          <td className="p-3 text-orange-400">{lead.service}</td>
                           <td className="p-3 font-mono text-emerald-400">{lead.fitScore}</td>
                           <td className="p-3">
                             <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20">
@@ -393,20 +393,20 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Marketing AI Daily Posts Queue */}
             {(agent.id.includes("marketing") || agent.id.includes("brand")) && dashData?.marketingPosts && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Share2 size={16} className="text-indigo-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Marketing AI: Daily Brand Post Queue</h3>
+                    <Share2 size={16} className="text-orange-400" />
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Marketing AI: Daily Brand Post Queue</h3>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded border border-indigo-500/20">
+                  <span className="text-[10px] font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded border border-orange-500/20">
                     Auto-Scheduled
                   </span>
                 </div>
 
                 {/* Founder Manual Marketing Post Form */}
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] flex items-center gap-2">
-                  <input type="text" id="manual-post-content" placeholder="Founder manual brand post: e.g. Launching our custom WordPress AI integration service..." className="flex-1 px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500" />
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] flex items-center gap-2">
+                  <input type="text" id="manual-post-content" placeholder="Founder manual brand post: e.g. Launching our custom WordPress AI integration service..." className="flex-1 px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500" />
                   <button
                     type="button"
                     onClick={async () => {
@@ -418,7 +418,7 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                         setDashData(res);
                       }
                     }}
-                    className="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Plus size={13} />
                     <span>+ Create Post</span>
@@ -427,12 +427,12 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                 
                 <div className="space-y-3">
                   {dashData.marketingPosts.map((post: any) => (
-                    <div key={post.id} className="p-4 rounded-lg bg-[#18181b] border border-[#27272a] space-y-2">
+                    <div key={post.id} className="p-4 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-indigo-400 font-bold">{post.platform}</span>
+                        <span className="text-orange-400 font-bold">{post.platform}</span>
                         <span className="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">{post.status}</span>
                       </div>
-                      <p className="text-xs text-[#fafafa] leading-relaxed">{post.content}</p>
+                      <p className="text-xs text-[#f7f2ea] leading-relaxed">{post.content}</p>
                     </div>
                   ))}
                 </div>
@@ -441,11 +441,11 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Finance AI P&L Breakdown */}
             {(agent.id.includes("finance") || agent.id.includes("revenue")) && dashData?.financeMetrics && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <DollarSign size={16} className="text-emerald-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Finance AI: Profit & Loss (P&L) Statement</h3>
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Finance AI: Profit & Loss (P&L) Statement</h3>
                   </div>
                   <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded border border-emerald-500/20">
                     Live SQLite Accounting
@@ -453,21 +453,21 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a]">
-                    <span className="text-[10px] font-mono text-[#71717a] block">MONTHLY ARR</span>
-                    <span className="text-base font-bold text-[#fafafa]">{dashData.financeMetrics.monthlyARR}</span>
+                  <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26]">
+                    <span className="text-[10px] font-mono text-[#8a7f70] block">MONTHLY ARR</span>
+                    <span className="text-base font-bold text-[#f7f2ea]">{dashData.financeMetrics.monthlyARR}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a]">
-                    <span className="text-[10px] font-mono text-[#71717a] block">EXPENSES</span>
+                  <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26]">
+                    <span className="text-[10px] font-mono text-[#8a7f70] block">EXPENSES</span>
                     <span className="text-base font-bold text-red-400">{dashData.financeMetrics.expenses}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a]">
-                    <span className="text-[10px] font-mono text-[#71717a] block">NET PROFIT</span>
+                  <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26]">
+                    <span className="text-[10px] font-mono text-[#8a7f70] block">NET PROFIT</span>
                     <span className="text-base font-bold text-emerald-400">{dashData.financeMetrics.netProfit}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a]">
-                    <span className="text-[10px] font-mono text-[#71717a] block">PROFIT MARGIN</span>
-                    <span className="text-base font-bold text-indigo-400">{dashData.financeMetrics.profitMargin}</span>
+                  <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26]">
+                    <span className="text-[10px] font-mono text-[#8a7f70] block">PROFIT MARGIN</span>
+                    <span className="text-base font-bold text-orange-400">{dashData.financeMetrics.profitMargin}</span>
                   </div>
                 </div>
               </div>
@@ -475,22 +475,22 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Analytics AI Growth Points */}
             {(agent.id.includes("analytics") || agent.id.includes("growth")) && dashData?.analyticsInsights && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TrendingUp size={16} className="text-indigo-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Analytics AI: Company Growth Action Items</h3>
+                    <TrendingUp size={16} className="text-orange-400" />
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Analytics AI: Company Growth Action Items</h3>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   {dashData.analyticsInsights.map((item: any, i: number) => (
-                    <div key={i} className="p-4 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1.5">
+                    <div key={i} className="p-4 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#fafafa] text-xs">{item.title}</span>
+                        <span className="font-semibold text-[#f7f2ea] text-xs">{item.title}</span>
                         <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">{item.impact}</span>
                       </div>
-                      <p className="text-xs text-[#a1a1aa]">{item.detail}</p>
+                      <p className="text-xs text-[#b3a899]">{item.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -499,23 +499,23 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* HR AI Employee Performance Graphs */}
             {(agent.id.includes("hr") || agent.id.includes("people")) && dashData?.hrMetrics && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <BarChart2 size={16} className="text-indigo-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">HR AI: AI Employees Performance & Accuracy</h3>
+                    <BarChart2 size={16} className="text-orange-400" />
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">HR AI: AI Employees Performance & Accuracy</h3>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   {dashData.hrMetrics.map((row: any, i: number) => (
-                    <div key={i} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-2">
-                      <div className="flex items-center justify-between text-xs font-medium text-[#fafafa]">
+                    <div key={i} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-2">
+                      <div className="flex items-center justify-between text-xs font-medium text-[#f7f2ea]">
                         <span>{row.agent}</span>
                         <span className="font-mono text-emerald-400">{row.accuracy} Accuracy</span>
                       </div>
-                      <div className="w-full bg-[#09090b] h-2 rounded-full overflow-hidden border border-[#27272a]">
-                        <div className="bg-indigo-500 h-full rounded-full" style={{ width: row.accuracy }} />
+                      <div className="w-full bg-[#0f0e0c] h-2 rounded-full overflow-hidden border border-[#2f2a26]">
+                        <div className="bg-orange-500 h-full rounded-full" style={{ width: row.accuracy }} />
                       </div>
                     </div>
                   ))}
@@ -525,20 +525,20 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Legal AI Scope Audit Logs */}
             {(agent.id.includes("legal") || agent.id.includes("compliance")) && dashData?.legalAuditLogs && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Shield size={16} className="text-emerald-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Legal AI: Service Scope & Company Brain Audit</h3>
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Legal AI: Service Scope & Company Brain Audit</h3>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   {dashData.legalAuditLogs.map((log: any, i: number) => (
-                    <div key={i} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] flex items-center justify-between">
+                    <div key={i} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] flex items-center justify-between">
                       <div>
-                        <span className="font-semibold text-[#fafafa] block">{log.client}</span>
-                        <span className="text-[11px] text-[#a1a1aa]">{log.request}</span>
+                        <span className="font-semibold text-[#f7f2ea] block">{log.client}</span>
+                        <span className="text-[11px] text-[#b3a899]">{log.request}</span>
                       </div>
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                         {log.status}
@@ -551,21 +551,21 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Developer AI: Human Developer Work Portal */}
             {(agent.id.includes("developer") || agent.id.includes("dev")) && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <FileCode size={16} className="text-indigo-400" />
-                    <h3 className="font-bold text-[#fafafa] text-sm">Human Developer Work Portal</h3>
+                    <FileCode size={16} className="text-orange-400" />
+                    <h3 className="font-bold text-[#f7f2ea] text-sm">Human Developer Work Portal</h3>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded border border-indigo-500/20">
+                  <span className="text-[10px] font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded border border-orange-500/20">
                     Human-In-The-Loop Engineering
                   </span>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2">
-                  <span className="text-[10px] font-mono text-[#a1a1aa] uppercase tracking-wider block">Log Code Update & Pull Request (PR)</span>
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] space-y-2">
+                  <span className="text-[10px] font-mono text-[#b3a899] uppercase tracking-wider block">Log Code Update & Pull Request (PR)</span>
                   <div className="flex items-center gap-2">
-                    <input type="text" id="dev-commit-msg" placeholder="e.g. Completed WordPress theme setup, plugin config, & OAuth SSO..." className="flex-1 px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500" />
+                    <input type="text" id="dev-commit-msg" placeholder="e.g. Completed WordPress theme setup, plugin config, & OAuth SSO..." className="flex-1 px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500" />
                     <button
                       type="button"
                       onClick={async () => {
@@ -577,7 +577,7 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                           setDashData(res);
                         }
                       }}
-                      className="px-3.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3.5 py-1.5 rounded bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <Plus size={13} />
                       <span>Log Code Commit & PR</span>
@@ -586,12 +586,12 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-mono text-[#a1a1aa] uppercase tracking-wider">Recent Developer Commits & PRs</h4>
+                  <h4 className="text-[11px] font-mono text-[#b3a899] uppercase tracking-wider">Recent Developer Commits & PRs</h4>
                   {dashData?.developerCommits?.map((c: any) => (
-                    <div key={c.id} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] flex items-center justify-between">
+                    <div key={c.id} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] flex items-center justify-between">
                       <div>
-                        <span className="font-semibold text-[#fafafa] text-xs block">{c.commitMsg}</span>
-                        <span className="text-[10px] font-mono text-indigo-400">{c.prNumber}</span>
+                        <span className="font-semibold text-[#f7f2ea] text-xs block">{c.commitMsg}</span>
+                        <span className="text-[10px] font-mono text-orange-400">{c.prNumber}</span>
                       </div>
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">{c.status}</span>
                     </div>
@@ -602,16 +602,16 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Research AI Dashboard */}
             {(agent.id.includes("research")) && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-[#fafafa] text-sm flex items-center gap-2">
-                    <Search size={16} className="text-indigo-400" />
+                  <h3 className="font-bold text-[#f7f2ea] text-sm flex items-center gap-2">
+                    <Search size={16} className="text-orange-400" />
                     <span>Research AI: Tech & Market Benchmark Notes</span>
                   </h3>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] flex items-center gap-2">
-                  <input type="text" id="res-topic" placeholder="Research topic (e.g. WordPress 6.7 Security)..." className="flex-1 px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa]" />
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] flex items-center gap-2">
+                  <input type="text" id="res-topic" placeholder="Research topic (e.g. WordPress 6.7 Security)..." className="flex-1 px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea]" />
                   <button
                     type="button"
                     onClick={async () => {
@@ -623,7 +623,7 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
                         setDashData(res);
                       }
                     }}
-                    className="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Plus size={13} />
                     <span>+ Add Research</span>
@@ -632,12 +632,12 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
                 <div className="space-y-2">
                   {dashData?.researchNotes?.map((r: any) => (
-                    <div key={r.id} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1">
-                      <div className="flex items-center justify-between font-semibold text-xs text-[#fafafa]">
+                    <div key={r.id} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1">
+                      <div className="flex items-center justify-between font-semibold text-xs text-[#f7f2ea]">
                         <span>{r.topic}</span>
-                        <span className="text-[10px] font-mono text-indigo-400">{r.impact}</span>
+                        <span className="text-[10px] font-mono text-orange-400">{r.impact}</span>
                       </div>
-                      <p className="text-xs text-[#a1a1aa]">{r.summary}</p>
+                      <p className="text-xs text-[#b3a899]">{r.summary}</p>
                     </div>
                   ))}
                 </div>
@@ -646,16 +646,16 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Chief of Staff AI Dashboard */}
             {(agent.id.includes("chief") || agent.id.includes("coordinator")) && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-[#fafafa] text-sm flex items-center gap-2">
+                  <h3 className="font-bold text-[#f7f2ea] text-sm flex items-center gap-2">
                     <UserCheck size={16} className="text-amber-400" />
                     <span>Chief of Staff: Executive Memos & Priorities</span>
                   </h3>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] flex items-center gap-2">
-                  <input type="text" id="memo-title" placeholder="Executive Memo Title..." className="flex-1 px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa]" />
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] flex items-center gap-2">
+                  <input type="text" id="memo-title" placeholder="Executive Memo Title..." className="flex-1 px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea]" />
                   <button
                     type="button"
                     onClick={async () => {
@@ -676,7 +676,7 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
                 <div className="space-y-2">
                   {dashData?.chiefMemos?.map((m: any) => (
-                    <div key={m.id} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] flex items-center justify-between text-xs text-[#fafafa]">
+                    <div key={m.id} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] flex items-center justify-between text-xs text-[#f7f2ea]">
                       <span>{m.title}</span>
                       <span className="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">{m.priority}</span>
                     </div>
@@ -687,18 +687,18 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
             {/* Support AI FAQ Deflection Dashboard */}
             {(agent.id.includes("support") || agent.id.includes("csat")) && (
-              <div className="p-5 rounded-xl bg-[#121215] border border-[#27272a] space-y-4">
+              <div className="p-5 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-[#fafafa] text-sm flex items-center gap-2">
+                  <h3 className="font-bold text-[#f7f2ea] text-sm flex items-center gap-2">
                     <MessageSquare size={16} className="text-emerald-400" />
                     <span>Support AI: Knowledge Base FAQ & Deflection Rules</span>
                   </h3>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2">
-                  <input type="text" id="faq-q" placeholder="FAQ Question (e.g. How to check project deliverables?)..." className="w-full px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa]" />
+                <div className="p-3 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] space-y-2">
+                  <input type="text" id="faq-q" placeholder="FAQ Question (e.g. How to check project deliverables?)..." className="w-full px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea]" />
                   <div className="flex items-center gap-2">
-                    <input type="text" id="faq-a" placeholder="Deflection Answer..." className="flex-1 px-3 py-1.5 rounded bg-[#18181b] border border-[#27272a] text-xs text-[#fafafa]" />
+                    <input type="text" id="faq-a" placeholder="Deflection Answer..." className="flex-1 px-3 py-1.5 rounded bg-[#211e1b] border border-[#2f2a26] text-xs text-[#f7f2ea]" />
                     <button
                       type="button"
                       onClick={async () => {
@@ -721,9 +721,9 @@ export function AgentView({ agent, onToggleActive, onSaveDirectives, onRunTask }
 
                 <div className="space-y-2">
                   {dashData?.supportFaqs?.map((f: any) => (
-                    <div key={f.id} className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1 text-xs">
+                    <div key={f.id} className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1 text-xs">
                       <span className="font-semibold text-emerald-400 block">Q: {f.question}</span>
-                      <p className="text-[#a1a1aa]">A: {f.answer}</p>
+                      <p className="text-[#b3a899]">A: {f.answer}</p>
                     </div>
                   ))}
                 </div>

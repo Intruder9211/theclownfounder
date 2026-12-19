@@ -366,7 +366,7 @@ export function Sidebar({ currentTab, setTab, pendingCount, agents, userLabel, o
           cursor: "col-resize",
           zIndex: 50
         }}
-        className="hover:bg-indigo-500/30 transition-colors"
+        className="hover:bg-orange-500/30 transition-colors"
       />
     </aside>
     </>

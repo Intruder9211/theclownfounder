@@ -45,7 +45,7 @@ export default function ClientPortalPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-xs text-[#a1a1aa] font-mono">
+      <div className="min-h-screen bg-[#0f0e0c] flex items-center justify-center text-xs text-[#b3a899] font-mono">
         Loading Client Portal...
       </div>
     );
@@ -53,9 +53,9 @@ export default function ClientPortalPage() {
 
   if (loadFailed || !clientData) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex flex-col gap-3 items-center justify-center text-xs text-[#a1a1aa] font-mono">
+      <div className="min-h-screen bg-[#0f0e0c] flex flex-col gap-3 items-center justify-center text-xs text-[#b3a899] font-mono">
         <span>Your session has expired or the portal couldn&apos;t be loaded.</span>
-        <button onClick={handleSignOut} className="px-3 py-1.5 rounded bg-indigo-600 text-white cursor-pointer">
+        <button onClick={handleSignOut} className="px-3 py-1.5 rounded bg-orange-600 text-white cursor-pointer">
           Sign in again
         </button>
       </div>
@@ -66,7 +66,7 @@ export default function ClientPortalPage() {
   const clientEmail: string = clientInfo.email || "";
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-[#fafafa] overflow-hidden select-none font-sans">
+    <div className="flex h-screen bg-[#0f0e0c] text-[#f7f2ea] overflow-hidden select-none font-sans">
       
       {/* Client Minimal Sidebar */}
       <ClientSidebar

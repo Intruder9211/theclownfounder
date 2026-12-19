@@ -34,7 +34,7 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
   };
 
   if (!mounted) {
-    return <div style={{ width: "64px", height: "32px", borderRadius: "9999px", backgroundColor: "#18181b", border: "1px solid #27272a" }} />;
+    return <div style={{ width: "64px", height: "32px", borderRadius: "9999px", backgroundColor: "#211e1b", border: "1px solid #2f2a26" }} />;
   }
 
   const isLight = theme === "light";
@@ -55,15 +55,15 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
-          border: isLight ? "1px solid #cbd5e1" : "1px solid #27272a",
-          backgroundColor: isLight ? "#e2e8f0" : "#121215",
+          border: isLight ? "1px solid #cbd5e1" : "1px solid #2f2a26",
+          backgroundColor: isLight ? "#e2e8f0" : "#181614",
           boxShadow: isLight ? "inset 0 2px 4px rgba(0,0,0,0.06)" : "inset 0 2px 4px rgba(0,0,0,0.5)",
           transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
         }}
       >
         {/* Background Icons (Moon left, Sun right) */}
         <div style={{ position: "absolute", inset: 0, padding: "0 8px", display: "flex", alignItems: "center", justifyContent: "space-between", pointerEvents: "none" }}>
-          <Moon size={12} style={{ color: isLight ? "#94a3b8" : "#818cf8", opacity: isLight ? 0.4 : 1, transition: "opacity 0.3s" }} />
+          <Moon size={12} style={{ color: isLight ? "#94a3b8" : "#fb923c", opacity: isLight ? 0.4 : 1, transition: "opacity 0.3s" }} />
           <Sun size={12} style={{ color: isLight ? "#f59e0b" : "#64748b", opacity: isLight ? 1 : 0.4, transition: "opacity 0.3s" }} />
         </div>
 
@@ -76,7 +76,7 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: isLight ? "#f59e0b" : "#4f46e5",
+            backgroundColor: isLight ? "#f59e0b" : "#ea580c",
             color: "#ffffff",
             boxShadow: isLight ? "0 2px 8px rgba(245, 158, 11, 0.4)" : "0 2px 8px rgba(79, 70, 229, 0.5)",
             transform: isLight ? "translateX(32px)" : "translateX(0px)",
@@ -88,7 +88,7 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
       </button>
 
       {showLabel && (
-        <span style={{ fontSize: "11px", fontFamily: "monospace", fontWeight: 600, color: isLight ? "#334155" : "#a1a1aa" }}>
+        <span style={{ fontSize: "11px", fontFamily: "monospace", fontWeight: 600, color: isLight ? "#334155" : "#b3a899" }}>
           {isLight ? "LIGHT" : "DARK"}
         </span>
       )}

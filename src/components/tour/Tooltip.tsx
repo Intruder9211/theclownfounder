@@ -123,34 +123,34 @@ export function Tooltip({
         width: "350px"
       }}
     >
-      <div className="relative p-5 rounded-xl bg-[#121215]/95 border border-[#27272a] shadow-2xl shadow-indigo-950/40 backdrop-blur-md text-[#fafafa] flex flex-col justify-between gap-4 font-sans text-xs">
+      <div className="relative p-5 rounded-xl bg-[#181614]/95 border border-[#2f2a26] shadow-2xl shadow-orange-950/40 backdrop-blur-md text-[#f7f2ea] flex flex-col justify-between gap-4 font-sans text-xs">
         {/* Directional Arrow Pointer */}
         {coords.placement === "bottom" && (
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#121215] border-t border-l border-[#27272a] rotate-45"></div>
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#181614] border-t border-l border-[#2f2a26] rotate-45"></div>
         )}
         {coords.placement === "top" && (
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#121215] border-b border-r border-[#27272a] rotate-45"></div>
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#181614] border-b border-r border-[#2f2a26] rotate-45"></div>
         )}
         {coords.placement === "right" && (
-          <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-[#121215] border-b border-l border-[#27272a] rotate-45"></div>
+          <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-[#181614] border-b border-l border-[#2f2a26] rotate-45"></div>
         )}
         {coords.placement === "left" && (
-          <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-[#121215] border-t border-r border-[#27272a] rotate-45"></div>
+          <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-[#181614] border-t border-r border-[#2f2a26] rotate-45"></div>
         )}
 
         {/* Card Header & Badge */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-orange-500/10 text-orange-400 border border-orange-500/20">
               {step.badge}
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] text-[#71717a]">
+              <span className="font-mono text-[10px] text-[#8a7f70]">
                 {stepIndex + 1} / {totalSteps}
               </span>
               <button
                 onClick={onSkip}
-                className="text-[#71717a] hover:text-[#fafafa] transition-colors p-1 rounded hover:bg-[#18181b]"
+                className="text-[#8a7f70] hover:text-[#f7f2ea] transition-colors p-1 rounded hover:bg-[#211e1b]"
                 title="Close tour"
                 aria-label="Close tour"
               >
@@ -159,21 +159,21 @@ export function Tooltip({
             </div>
           </div>
 
-          <h3 className="text-sm font-semibold text-[#fafafa] leading-snug tracking-tight">
+          <h3 className="text-sm font-semibold text-[#f7f2ea] leading-snug tracking-tight">
             {step.title}
           </h3>
         </div>
 
         {/* Content Body */}
-        <p className="text-[#a1a1aa] leading-relaxed text-[11px]">
+        <p className="text-[#b3a899] leading-relaxed text-[11px]">
           {step.content}
         </p>
 
         {/* Card Footer Actions */}
-        <div className="pt-3 border-t border-[#27272a] flex items-center justify-between gap-2">
+        <div className="pt-3 border-t border-[#2f2a26] flex items-center justify-between gap-2">
           <button
             onClick={onDismissPermanently}
-            className="text-[10px] text-[#71717a] hover:text-red-400 transition-colors font-mono hover:underline"
+            className="text-[10px] text-[#8a7f70] hover:text-red-400 transition-colors font-mono hover:underline"
             title="Don't show tour again"
           >
             Don&apos;t show again
@@ -183,7 +183,7 @@ export function Tooltip({
             {!isFirst && (
               <button
                 onClick={onPrev}
-                className="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] text-[#d4d4d8] font-medium text-[11px] transition-all flex items-center gap-1 border border-[#27272a]"
+                className="px-2.5 py-1.5 rounded-md bg-[#211e1b] hover:bg-[#2f2a26] text-[#dcd3c4] font-medium text-[11px] transition-all flex items-center gap-1 border border-[#2f2a26]"
                 title="Previous step (Left Arrow)"
               >
                 <ArrowLeft size={12} />
@@ -193,7 +193,7 @@ export function Tooltip({
 
             <button
               onClick={onNext}
-              className="px-3.5 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-[11px] transition-all flex items-center gap-1 shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-md bg-orange-600 hover:bg-orange-500 text-white font-medium text-[11px] transition-all flex items-center gap-1 shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
               title={isLast ? "Finish tour" : "Next step (Enter / Right Arrow)"}
             >
               {isLast ? (

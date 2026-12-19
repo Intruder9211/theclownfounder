@@ -398,7 +398,7 @@ export function MeetingRoom({ agents }: MeetingRoomProps) {
                 style={{
                   backgroundColor: "hsl(var(--bg-surface))",
                   border: `1.5px solid ${activeSpeaker === "founder" ? "hsl(var(--border-focus))" : "hsl(var(--border-muted))"}`,
-                  boxShadow: activeSpeaker === "founder" ? "0 0 12px rgba(99, 102, 241, 0.2)" : "none",
+                  boxShadow: activeSpeaker === "founder" ? "0 0 12px rgba(249, 115, 22, 0.2)" : "none",
                   borderRadius: "8px",
                   padding: "16px",
                   display: "flex",
@@ -443,7 +443,7 @@ export function MeetingRoom({ agents }: MeetingRoomProps) {
                     style={{
                       backgroundColor: "hsl(var(--bg-surface))",
                       border: `1.5px solid ${isSpeaking ? "hsl(var(--border-focus))" : "hsl(var(--border-muted))"}`,
-                      boxShadow: isSpeaking ? "0 0 12px rgba(99, 102, 241, 0.2)" : "none",
+                      boxShadow: isSpeaking ? "0 0 12px rgba(249, 115, 22, 0.2)" : "none",
                       borderRadius: "8px",
                       padding: "16px",
                       display: "flex",

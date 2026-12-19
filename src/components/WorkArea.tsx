@@ -92,21 +92,21 @@ export function WorkArea({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#09090b]/80 p-3 rounded-lg border border-amber-500/20">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#0f0e0c]/80 p-3 rounded-lg border border-amber-500/20">
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">COMPANY</span>
-              <span className="font-medium text-[#fafafa]">{proposal.detectedCompany || "Inbound Contact"}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">COMPANY</span>
+              <span className="font-medium text-[#f7f2ea]">{proposal.detectedCompany || "Inbound Contact"}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">CONTACT</span>
-              <span className="font-medium text-[#fafafa]">{proposal.detectedContact || proposal.senderName || "Unknown"}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">CONTACT</span>
+              <span className="font-medium text-[#f7f2ea]">{proposal.detectedContact || proposal.senderName || "Unknown"}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">EMAIL</span>
-              <span className="font-medium text-[#fafafa] truncate">{proposal.senderEmail}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">EMAIL</span>
+              <span className="font-medium text-[#f7f2ea] truncate">{proposal.senderEmail}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">SUGGESTED TYPE</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">SUGGESTED TYPE</span>
               <span className="font-medium text-amber-400 font-mono">{proposal.suggestedType || "CLIENT"}</span>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function WorkArea({
             <button
               onClick={handleIgnoreLead}
               disabled={isProcessingLead}
-              className="px-3 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] text-xs font-medium border border-[#27272a] transition-all cursor-pointer disabled:opacity-50"
+              className="px-3 py-1.5 rounded-md bg-[#211e1b] hover:bg-[#2f2a26] text-[#b3a899] hover:text-[#f7f2ea] text-xs font-medium border border-[#2f2a26] transition-all cursor-pointer disabled:opacity-50"
             >
               Ignore
             </button>

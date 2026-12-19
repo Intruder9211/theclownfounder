@@ -57,7 +57,7 @@ export function MockTriggers({
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "24px", backgroundColor: "hsl(var(--bg-surface))" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <h2 style={{ fontSize: "14px", fontWeight: 600, color: "hsl(var(--text-primary))", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Compass size={16} className="text-indigo-400" />
+              <Compass size={16} className="text-orange-400" />
               <span>Onboarding & Guidance</span>
             </h2>
             <span style={{ fontSize: "12px", color: "hsl(var(--text-muted))" }}>Manage product tour walkthroughs and contextual help tooltips</span>
@@ -72,7 +72,7 @@ export function MockTriggers({
               <button
                 type="button"
                 onClick={startTour}
-                className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-orange-600 hover:bg-orange-500 text-white font-medium text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <Compass size={13} />
                 <span>Restart Tour</span>
@@ -90,7 +90,7 @@ export function MockTriggers({
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all border ${
                   showContextualHelp
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-[#18181b] text-[#71717a] border-[#27272a]"
+                    : "bg-[#211e1b] text-[#8a7f70] border-[#2f2a26]"
                 }`}
               >
                 {showContextualHelp ? "Enabled" : "Disabled"}
@@ -105,7 +105,7 @@ export function MockTriggers({
               <button
                 type="button"
                 onClick={handleResetProgress}
-                className="px-3 py-1.5 rounded-md bg-[#18181b] hover:bg-red-500/10 hover:text-red-400 text-[#a1a1aa] font-medium text-xs transition-all border border-[#27272a] hover:border-red-500/30 flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-[#211e1b] hover:bg-red-500/10 hover:text-red-400 text-[#b3a899] font-medium text-xs transition-all border border-[#2f2a26] hover:border-red-500/30 flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>Reset Progress</span>

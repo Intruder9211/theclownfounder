@@ -42,17 +42,17 @@ export function ClientProfileView({ client, clientEmail, onRefresh }: ClientProf
   };
 
   return (
-    <div className="space-y-6 font-sans text-xs text-[#fafafa] max-w-3xl mx-auto">
+    <div className="space-y-6 font-sans text-xs text-[#f7f2ea] max-w-3xl mx-auto">
       
       {/* Header */}
-      <div className="flex items-center justify-between p-5 rounded-xl bg-[#121215] border border-[#27272a]">
+      <div className="flex items-center justify-between p-5 rounded-xl bg-[#181614] border border-[#2f2a26]">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold font-mono">
+          <div className="w-9 h-9 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 font-bold font-mono">
             {name.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#fafafa]">{company}</h2>
-            <p className="text-xs text-[#a1a1aa]">{clientEmail}</p>
+            <h2 className="text-base font-bold text-[#f7f2ea]">{company}</h2>
+            <p className="text-xs text-[#b3a899]">{clientEmail}</p>
           </div>
         </div>
       </div>
@@ -65,98 +65,98 @@ export function ClientProfileView({ client, clientEmail, onRefresh }: ClientProf
       )}
 
       {/* Main Profile Form */}
-      <form onSubmit={handleSave} className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-5">
-        <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+      <form onSubmit={handleSave} className="p-6 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-5">
+        <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-orange-400 flex items-center gap-2">
           <User size={14} />
           <span>Contact & Company Information</span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-[11px] font-mono text-[#a1a1aa]">Contact Person Name</label>
+            <label className="text-[11px] font-mono text-[#b3a899]">Contact Person Name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-mono text-[#a1a1aa]">Company Name</label>
+            <label className="text-[11px] font-mono text-[#b3a899]">Company Name</label>
             <input
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-mono text-[#a1a1aa]">Phone Number</label>
+            <label className="text-[11px] font-mono text-[#b3a899]">Phone Number</label>
             <input
               type="text"
               placeholder="+1 (555) 234-5678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-mono text-[#a1a1aa]">Company Website</label>
+            <label className="text-[11px] font-mono text-[#b3a899]">Company Website</label>
             <input
               type="text"
               placeholder="https://company.com"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
             />
           </div>
         </div>
 
         {/* Security & Password */}
-        <div className="pt-4 border-t border-[#27272a] space-y-3">
-          <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+        <div className="pt-4 border-t border-[#2f2a26] space-y-3">
+          <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-orange-400 flex items-center gap-2">
             <Lock size={14} />
             <span>Security & Password</span>
           </h3>
 
           <div className="space-y-1 max-w-sm">
-            <label className="text-[11px] font-mono text-[#a1a1aa]">Password</label>
+            <label className="text-[11px] font-mono text-[#b3a899]">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+              className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
             />
           </div>
         </div>
 
         {/* Notification Preferences */}
-        <div className="pt-4 border-t border-[#27272a] space-y-3">
-          <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+        <div className="pt-4 border-t border-[#2f2a26] space-y-3">
+          <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-orange-400 flex items-center gap-2">
             <Bell size={14} />
             <span>Notification Preferences</span>
           </h3>
 
           <div className="space-y-2">
-            <label className="flex items-center gap-2 text-xs text-[#fafafa] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#f7f2ea] cursor-pointer">
               <input
                 type="checkbox"
                 checked={emailNotifications}
                 onChange={(e) => setEmailNotifications(e.target.checked)}
-                className="rounded bg-[#09090b] border-[#27272a] text-indigo-600 focus:ring-0"
+                className="rounded bg-[#0f0e0c] border-[#2f2a26] text-orange-600 focus:ring-0"
               />
               <span>Receive email alerts when project progress is updated</span>
             </label>
 
-            <label className="flex items-center gap-2 text-xs text-[#fafafa] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#f7f2ea] cursor-pointer">
               <input
                 type="checkbox"
                 checked={proposalAlerts}
                 onChange={(e) => setProposalAlerts(e.target.checked)}
-                className="rounded bg-[#09090b] border-[#27272a] text-indigo-600 focus:ring-0"
+                className="rounded bg-[#0f0e0c] border-[#2f2a26] text-orange-600 focus:ring-0"
               />
               <span>Receive instant notifications when new proposals require authorization</span>
             </label>
@@ -167,7 +167,7 @@ export function ClientProfileView({ client, clientEmail, onRefresh }: ClientProf
           <button
             type="submit"
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Check size={14} />
             <span>{isSaving ? "Saving Changes..." : "Save Profile Details"}</span>

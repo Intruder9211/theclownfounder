@@ -291,7 +291,7 @@ export default function DashboardPage() {
 
   if (onboardingCompleted === null) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-xs text-[#a1a1aa] font-mono">
+      <div className="min-h-screen bg-[#0f0e0c] flex items-center justify-center text-xs text-[#b3a899] font-mono">
         Loading workspace...
       </div>
     );
@@ -304,7 +304,7 @@ export default function DashboardPage() {
   return (
     <TourProvider setTab={setTab} currentTab={tab}>
       <TourAutoStarter autoStart={!tourCompleted && !isDemo} />
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#09090b]">
+      <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#0f0e0c]">
         {isDemo && (
           <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-300 font-mono flex items-center justify-between z-40 shrink-0">
             <div className="flex items-center gap-2">
@@ -398,7 +398,7 @@ export default function DashboardPage() {
             className={`fixed bottom-6 right-6 z-[999] max-w-sm px-4 py-3 rounded-lg border text-xs shadow-xl ${
               notice.kind === "error"
                 ? "bg-red-500/10 border-red-500/40 text-red-200"
-                : "bg-[#121215] border-[#27272a] text-[#fafafa]"
+                : "bg-[#181614] border-[#2f2a26] text-[#f7f2ea]"
             }`}
           >
             {notice.text}

@@ -51,7 +51,7 @@ export function PortalInviteButton({ clientId, hasPortalAccess }: Props) {
         <button
           onClick={generate}
           disabled={busy}
-          className="px-3 py-1.5 rounded bg-[#18181b] hover:bg-[#27272a] text-[#d4d4d8] font-medium text-xs border border-[#27272a] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-3 py-1.5 rounded bg-[#211e1b] hover:bg-[#2f2a26] text-[#dcd3c4] font-medium text-xs border border-[#2f2a26] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <KeyRound size={13} />
           <span>{busy ? "Creating…" : "Invite to client portal"}</span>
@@ -62,14 +62,14 @@ export function PortalInviteButton({ clientId, hasPortalAccess }: Props) {
             readOnly
             value={link}
             onFocus={(e) => e.currentTarget.select()}
-            className="flex-1 min-w-0 px-2 py-1.5 rounded bg-[#09090b] border border-[#27272a] text-[10px] text-[#a1a1aa] font-mono"
+            className="flex-1 min-w-0 px-2 py-1.5 rounded bg-[#0f0e0c] border border-[#2f2a26] text-[10px] text-[#b3a899] font-mono"
           />
-          <button onClick={copy} className="p-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer" aria-label="Copy invite link">
+          <button onClick={copy} className="p-1.5 rounded bg-orange-600 hover:bg-orange-500 text-white cursor-pointer" aria-label="Copy invite link">
             {copied ? <Check size={13} /> : <Copy size={13} />}
           </button>
         </div>
       )}
-      {link && <span className="text-[10px] text-[#71717a]">One-time link, valid 7 days. Send it to the client yourself.</span>}
+      {link && <span className="text-[10px] text-[#8a7f70]">One-time link, valid 7 days. Send it to the client yourself.</span>}
       {error && <span className="text-[10px] text-red-400">{error}</span>}
     </div>
   );

@@ -35,17 +35,17 @@ export function InviteForm({ token }: { token: string }) {
   };
 
   const input =
-    "w-full px-4 py-3 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-emerald-500 transition-colors";
+    "w-full px-4 py-3 rounded-xl bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-emerald-500 transition-colors";
 
   return (
     <form onSubmit={submit} className="space-y-4">
       {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">{error}</div>}
       <div className="space-y-1.5">
-        <label htmlFor="pw" className="text-xs font-mono text-[#a1a1aa]">Password (min. 10 characters)</label>
+        <label htmlFor="pw" className="text-xs font-mono text-[#b3a899]">Password (min. 10 characters)</label>
         <input id="pw" type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="pw2" className="text-xs font-mono text-[#a1a1aa]">Confirm password</label>
+        <label htmlFor="pw2" className="text-xs font-mono text-[#b3a899]">Confirm password</label>
         <input id="pw2" type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={input} />
       </div>
       <button

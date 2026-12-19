@@ -94,7 +94,7 @@ export function SpotlightOverlay({ targetSelector, isOpen, padding = 8 }: Spotli
       {/* Highlight Box Ring & Pulsing Glow Border */}
       {rect && (
         <div
-          className="absolute rounded-xl pointer-events-none transition-all duration-300 ease-out border-2 border-indigo-500/80 shadow-[0_0_30px_rgba(99,102,241,0.4)]"
+          className="absolute rounded-xl pointer-events-none transition-all duration-300 ease-out border-2 border-orange-500/80 shadow-[0_0_30px_rgba(249, 115, 22,0.4)]"
           style={{
             top: `${rect.top}px`,
             left: `${rect.left}px`,
@@ -103,7 +103,7 @@ export function SpotlightOverlay({ targetSelector, isOpen, padding = 8 }: Spotli
           }}
         >
           {/* Subtle Corner Accents */}
-          <div className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-indigo-400 rounded-full animate-ping"></div>
+          <div className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-orange-400 rounded-full animate-ping"></div>
           <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-400"></div>
         </div>
       )}

@@ -216,7 +216,7 @@ export function DashboardView({ proposals, agents, setTab }: DashboardViewProps)
         </div>
 
         {todaysTickets === 0 ? (
-          <div className="p-4 rounded-lg bg-indigo-500/5 border border-indigo-500/10 text-xs text-[#a1a1aa] flex items-center gap-3">
+          <div className="p-4 rounded-lg bg-orange-500/5 border border-orange-500/10 text-xs text-[#b3a899] flex items-center gap-3">
             <span className="text-lg">📊</span>
             <span>No activity yet. Once your AI departments begin working, your daily executive summary will appear here.</span>
           </div>
@@ -270,49 +270,49 @@ export function DashboardView({ proposals, agents, setTab }: DashboardViewProps)
           </div>
 
           {/* Connected AI Executive Department Jump Cards */}
-          <div className="pt-3 border-t border-[#27272a]/50 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="pt-3 border-t border-[#2f2a26]/50 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <button
               onClick={() => setTab("agent-sales")}
-              className="p-2.5 rounded-lg bg-[#121215] border border-[#27272a] hover:border-amber-500/50 transition-all text-left space-y-1 group cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#181614] border border-[#2f2a26] hover:border-amber-500/50 transition-all text-left space-y-1 group cursor-pointer"
             >
               <div className="flex items-center justify-between text-[11px] font-mono font-bold text-amber-400">
                 <span>🎯 Sales AI</span>
                 <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
-              <span className="text-[11px] text-[#a1a1aa] block truncate">Prospecting Leads Sheet</span>
+              <span className="text-[11px] text-[#b3a899] block truncate">Prospecting Leads Sheet</span>
             </button>
 
             <button
               onClick={() => setTab("agent-developer")}
-              className="p-2.5 rounded-lg bg-[#121215] border border-[#27272a] hover:border-indigo-500/50 transition-all text-left space-y-1 group cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#181614] border border-[#2f2a26] hover:border-orange-500/50 transition-all text-left space-y-1 group cursor-pointer"
             >
-              <div className="flex items-center justify-between text-[11px] font-mono font-bold text-indigo-400">
+              <div className="flex items-center justify-between text-[11px] font-mono font-bold text-orange-400">
                 <span>💻 Developer AI</span>
                 <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
-              <span className="text-[11px] text-[#a1a1aa] block truncate">Human Code Portal</span>
+              <span className="text-[11px] text-[#b3a899] block truncate">Human Code Portal</span>
             </button>
 
             <button
               onClick={() => setTab("clients")}
-              className="p-2.5 rounded-lg bg-[#121215] border border-[#27272a] hover:border-emerald-500/50 transition-all text-left space-y-1 group cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#181614] border border-[#2f2a26] hover:border-emerald-500/50 transition-all text-left space-y-1 group cursor-pointer"
             >
               <div className="flex items-center justify-between text-[11px] font-mono font-bold text-emerald-400">
                 <span>👥 Client Database</span>
                 <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
-              <span className="text-[11px] text-[#a1a1aa] block truncate">Client Profiles & Tasks</span>
+              <span className="text-[11px] text-[#b3a899] block truncate">Client Profiles & Tasks</span>
             </button>
 
             <button
               onClick={() => setTab("agent-finance")}
-              className="p-2.5 rounded-lg bg-[#121215] border border-[#27272a] hover:border-blue-400/50 transition-all text-left space-y-1 group cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#181614] border border-[#2f2a26] hover:border-blue-400/50 transition-all text-left space-y-1 group cursor-pointer"
             >
               <div className="flex items-center justify-between text-[11px] font-mono font-bold text-blue-400">
                 <span>💰 Finance AI</span>
                 <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
-              <span className="text-[11px] text-[#a1a1aa] block truncate">Live P&L Accounting</span>
+              <span className="text-[11px] text-[#b3a899] block truncate">Live P&L Accounting</span>
             </button>
           </div>
         </div>
@@ -499,28 +499,28 @@ export function DashboardView({ proposals, agents, setTab }: DashboardViewProps)
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#fafafa]">
+          <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#f7f2ea]">
               <span>Acme Corp SAML OAuth</span>
               <span className="text-[10px] font-mono text-emerald-400">92% Velocity</span>
             </div>
-            <p className="text-[11px] text-[#a1a1aa]">Sprint 4 deliverable with 14-day SLA.</p>
+            <p className="text-[11px] text-[#b3a899]">Sprint 4 deliverable with 14-day SLA.</p>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#fafafa]">
+          <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#f7f2ea]">
               <span>FinTech Mobile Safari Patch</span>
               <span className="text-[10px] font-mono text-blue-400">PR #42 Ready</span>
             </div>
-            <p className="text-[11px] text-[#a1a1aa]">QA acceptance testing completed.</p>
+            <p className="text-[11px] text-[#b3a899]">QA acceptance testing completed.</p>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#18181b] border border-[#27272a] space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#fafafa]">
+          <div className="p-3 rounded-lg bg-[#211e1b] border border-[#2f2a26] space-y-1">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#f7f2ea]">
               <span>Analytics Export & Dark Mode</span>
               <span className="text-[10px] font-mono text-purple-400">In Scope</span>
             </div>
-            <p className="text-[11px] text-[#a1a1aa]">Phase 2 design system components.</p>
+            <p className="text-[11px] text-[#b3a899]">Phase 2 design system components.</p>
           </div>
         </div>
       </div>
