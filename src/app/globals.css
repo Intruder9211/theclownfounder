@@ -314,3 +314,52 @@ input:focus, textarea:focus {
   opacity: 0.05 !important;
 }
 
+
+/* Accessibility: visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid hsl(var(--border-focus));
+  outline-offset: 2px;
+}
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Never let the page scroll sideways on small screens */
+html, body {
+  overflow-x: hidden;
+}
+
+/* Smooth anchor jumps that clear the fixed landing header */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+/* Phones and small tablets: stack the shell instead of squeezing 3 columns side by side */
+@media (max-width: 767px) {
+  .app-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+    width: 100%;
+    overflow-y: auto;
+  }
+  .app-container > aside.sidebar {
+    width: 100% !important;
+    max-height: 45vh;
+    border-right: none;
+    border-bottom: 1px solid hsl(var(--border-muted));
+  }
+  .app-container > :not(aside) {
+    width: 100% !important;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+}

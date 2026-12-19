@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { 
   ArrowRight, 
   Play, 
-  X, 
-  MessageSquarePlus
+  X,
+  Menu
 } from "lucide-react";
 import { ClownAiLogoMark } from "./components/ClownAiLogoMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -261,8 +261,8 @@ export default function LandingPage() {
   const [authPassword, setAuthPassword] = useState("");
   const [authCompany, setAuthCompany] = useState("");
   const [authError, setAuthError] = useState("");
-  const [showReviewModal, setShowReviewModal] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [approvedPreview, setApprovedPreview] = useState(false);
 
   // proxy.ts sends signed-out visitors here as /?auth=signin
@@ -273,31 +273,6 @@ export default function LandingPage() {
     }
   }, []);
 
-  const [reviews, setReviews] = useState([
-    {
-      name: "Marcus Vance",
-      role: "Founder, PulseSync Analytics",
-      text: "I was spending 4 hours a day on scope checks and billing addendums. clownfounder’s Finance and Engineering units handle change orders in seconds. I haven’t managed a contractor in 3 months.",
-      metric: "18h Saved / Wk",
-      date: "Jul 14"
-    },
-    {
-      name: "Elena Rostova",
-      role: "Solo Creator, Kroma Studio",
-      text: "The Morning Brief is my favorite part of the day. Overnight support tickets get triaged with zero hallucinated promises, and I just tap 1 button to approve code deploys.",
-      metric: "$42k ARR Expansion",
-      date: "Jul 18"
-    },
-    {
-      name: "David Chen",
-      role: "Founder, Layered Infrastructure",
-      text: "Other AI tools feel like gimmicks with cartoon avatars. clownfounder operates like a serious executive suite. The evidence logs give me 100% confidence to approve changes.",
-      metric: "99.4% Audit Pass",
-      date: "Jul 19"
-    }
-  ]);
-
-  const [newReview, setNewReview] = useState({ name: "", company: "", text: "" });
   const handleOpenAuth = (mode: "signup" | "signin") => {
     setAuthMode(mode);
     setAuthError("");
@@ -347,22 +322,6 @@ export default function LandingPage() {
     }
   };
 
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newReview.name || !newReview.text) return;
-    setReviews([
-      {
-        name: newReview.name,
-        role: newReview.company || "Verified Founder",
-        text: newReview.text,
-        metric: "Verified Review",
-        date: "Just now"
-      },
-      ...reviews
-    ]);
-    setShowReviewModal(false);
-    setNewReview({ name: "", company: "", text: "" });
-  };
 
   const stepsData = [
     {
@@ -428,13 +387,21 @@ export default function LandingPage() {
             <a href="#team" className="hover:text-white transition-colors hover:scale-105">Executive Team</a>
             <a href="#brief" className="hover:text-white transition-colors hover:scale-105">Morning Brief</a>
             <a href="#walkthrough" className="hover:text-white transition-colors hover:scale-105">Walkthrough</a>
-            <a href="#reviews" className="hover:text-white transition-colors hover:scale-105">Founder Reviews</a>
             <a href="#trust" className="hover:text-white transition-colors hover:scale-105">Security</a>
           </nav>
 
           {/* Auth Actions (Strictly Single Line) */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
             <ThemeToggle />
+            <button
+              type="button"
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((o) => !o)}
+              className="lg:hidden p-2 rounded-md text-[#e4e4e7] hover:bg-[#18181b] transition-colors"
+            >
+              {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
             <button 
               onClick={() => handleOpenAuth("signin")} 
               className="text-xs sm:text-sm font-semibold text-[#e4e4e7] hover:text-white px-3 py-2 rounded-md hover:bg-[#18181b] transition-all hover:scale-105"
@@ -450,6 +417,22 @@ export default function LandingPage() {
             </button>
           </div>
         </div>
+        {mobileNavOpen && (
+          <nav className="lg:hidden border-t border-[#27272a] bg-[#09090b]/95 px-4 py-3 flex flex-col text-sm font-medium text-[#d4d4d8]" aria-label="Mobile">
+            {[
+              ["#problem", "Why clownfounder"],
+              ["#how-it-works", "How it Works"],
+              ["#team", "Executive Team"],
+              ["#brief", "Morning Brief"],
+              ["#walkthrough", "Walkthrough"],
+              ["#trust", "Security"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} onClick={() => setMobileNavOpen(false)} className="py-3 border-b border-[#27272a]/60 last:border-0 hover:text-white">
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
       <main className="relative z-10 pt-28">
@@ -504,7 +487,7 @@ export default function LandingPage() {
                   <div className="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/40"></div>
                   <div className="w-3 h-3 rounded-full bg-yellow-500/20 border border-yellow-500/40"></div>
                   <div className="w-3 h-3 rounded-full bg-green-500/20 border border-green-500/40"></div>
-                  <span className="ml-2 text-[#a1a1aa]">clownfounder // Command Center v1.0</span>
+                  <span className="ml-2 text-[#a1a1aa]">clownfounder // Command Center (sample data)</span>
                 </div>
                 <button onClick={() => handleOpenAuth("signin")} className="text-emerald-400 flex items-center gap-1.5 hover:underline">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Launch Full Dashboard →
@@ -654,13 +637,13 @@ export default function LandingPage() {
             <ScrollReveal delay={400}>
               <div className="p-8 rounded-xl bg-[#121215]/40 border border-[#27272a] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 card-hover-effect">
                 <div className="space-y-1 max-w-2xl">
-                  <div className="text-xs font-mono text-[#71717a]">OPERATIONAL BENCHMARK</div>
+                  <div className="text-xs font-mono text-[#71717a]">THE GOAL</div>
                   <div className="text-sm text-[#fafafa] font-medium">
-                    The average solo founder spends only <span className="text-indigo-400 font-semibold">18% of their time</span> on high-leverage product strategy. The remaining 82% is coordination tax.
+                    Every hour spent on coordination is an hour not spent on <span className="text-indigo-400 font-semibold">product and customers</span>. clownfounder takes the coordination work and leaves the decisions to you.
                   </div>
                 </div>
-                <div className="font-mono text-xs text-[#a1a1aa] whitespace-nowrap">
-                  clownfounder flips this ratio → 92% Focus
+                <div className="font-mono text-xs text-[#a1a1aa] md:whitespace-nowrap">
+                  You decide. The team does the legwork.
                 </div>
               </div>
             </ScrollReveal>
@@ -689,7 +672,7 @@ export default function LandingPage() {
                 { label: "STEP 02", title: "Departments Sync", desc: "Sales, Eng, QA, Finance analyze in parallel." },
                 { label: "STEP 03", title: "Recommendation", desc: "A 3-sentence proposal is drafted with evidence." },
                 { label: "STEP 04", title: "Founder Approves", desc: "1-tap mobile or desktop approval.", highlight: true },
-                { label: "STEP 05", title: "Work Completes", desc: "Resend email sent; PR & Stripe actions logged to timeline." }
+                { label: "STEP 05", title: "Work Completes", desc: "Approved email is sent via Resend and the action is logged to the timeline." }
               ].map((step, i) => (
                 <ScrollReveal key={i} delay={i * 100}>
                   <div className={`p-4 rounded-lg border ${step.highlight ? "bg-indigo-950/20 border-indigo-500/50" : "bg-[#121215] border-[#27272a]"} space-y-2 card-hover-effect h-full`}>
@@ -818,47 +801,35 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 8. VERIFIED FOUNDER REVIEWS */}
-        <section id="reviews" className="py-24 border-t border-[#27272a]/60 bg-[#09090b]">
-          <div className="max-w-6xl mx-auto px-6 space-y-16">
-            <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#27272a] pb-6">
-              <div className="space-y-3 max-w-2xl">
-                <div className="font-mono text-xs text-indigo-400 uppercase tracking-wider">Verified User Rationale</div>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#fafafa]">
-                  Built for founders who value outcomes over headcount.
-                </h2>
-              </div>
-              <button 
-                onClick={() => setShowReviewModal(true)} 
-                className="px-4 py-2 bg-[#121215] border border-[#27272a] hover:border-indigo-500/40 text-[#fafafa] font-medium text-xs rounded-md flex items-center gap-2 transition-all hover:scale-105"
-              >
-                <MessageSquarePlus size={14} className="text-indigo-400" />
-                Submit Product Review
-              </button>
+        {/* 8. GET STARTED */}
+        <section id="get-started" className="py-24 border-t border-[#27272a]/60 bg-[#09090b]">
+          <div className="max-w-3xl mx-auto px-6 text-center space-y-6">
+            <ScrollReveal className="space-y-4">
+              <div className="font-mono text-xs text-indigo-400 uppercase tracking-wider">Try it yourself</div>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#fafafa]">
+                See the executive team work before you sign up.
+              </h2>
+              <p className="text-sm text-[#a1a1aa] leading-relaxed">
+                Open the sandbox workspace with sample data, or create your own private workspace. Nothing is sent to real clients from the demo.
+              </p>
             </ScrollReveal>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {reviews.map((rev, idx) => (
-                <ScrollReveal key={idx} delay={idx * 100}>
-                  <div className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-4 flex flex-col justify-between card-hover-effect h-full">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between text-xs font-mono text-[#71717a]">
-                        <span>VERIFIED FOUNDER</span>
-                        <span className="text-emerald-400">✓ {rev.metric}</span>
-                      </div>
-                      <p className="text-xs text-[#a1a1aa] leading-relaxed">&ldquo;{rev.text}&rdquo;</p>
-                    </div>
-                    <div className="pt-4 border-t border-[#27272a]/60 flex items-center justify-between text-xs">
-                      <div>
-                        <div className="font-semibold text-[#fafafa]">{rev.name}</div>
-                        <div className="text-[#71717a] text-[11px]">{rev.role}</div>
-                      </div>
-                      <span className="font-mono text-[10px] text-[#71717a]">{rev.date}</span>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
+            <ScrollReveal delay={100}>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <button
+                  onClick={handleStartDemo}
+                  disabled={isAuthenticating}
+                  className="px-6 py-3 bg-[#fafafa] text-[#09090b] font-semibold text-sm rounded-md hover:bg-white/90 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isAuthenticating ? "Opening demo…" : "Open the demo"}
+                </button>
+                <button
+                  onClick={() => handleOpenAuth("signup")}
+                  className="px-6 py-3 bg-[#121215] border border-[#27272a] hover:border-indigo-500/40 text-[#fafafa] font-medium text-sm rounded-md transition-all"
+                >
+                  Create a workspace
+                </button>
+              </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -877,7 +848,7 @@ export default function LandingPage() {
                 <div className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-3 card-hover-effect h-full">
                   <h3 className="text-base font-semibold text-[#fafafa]">Founder Always in Control</h3>
                   <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Critical business actions—invoices, contract signatures, and deploys—always require your authorization.
+                    Nothing goes out to a client until you approve it. Proposals wait in your queue and are only sent after you tap approve.
                   </p>
                 </div>
               </ScrollReveal>
@@ -886,16 +857,16 @@ export default function LandingPage() {
                 <div className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-3 card-hover-effect h-full">
                   <h3 className="text-base font-semibold text-[#fafafa]">Evidence-Based Rationale</h3>
                   <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Every proposal links directly to code diffs, support ticket quotes, or financial calculations.
+                    Every proposal is written with its reasoning attached, so you can see why before you approve.
                   </p>
                 </div>
               </ScrollReveal>
 
               <ScrollReveal delay={300}>
                 <div className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-3 card-hover-effect h-full">
-                  <h3 className="text-base font-semibold text-[#fafafa]">Zero Data Training</h3>
+                  <h3 className="text-base font-semibold text-[#fafafa]">Isolated by Design</h3>
                   <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Your business data is strictly isolated, encrypted at rest, and never used to train public models.
+                    Each workspace is isolated from the others. Only the text needed for a task is sent to the AI model, and its output never triggers actions on its own.
                   </p>
                 </div>
               </ScrollReveal>
@@ -1060,41 +1031,6 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* REVIEW MODAL */}
-      {showReviewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-xl bg-[#121215] border border-[#27272a] p-6 md:p-8 space-y-6 relative shadow-2xl">
-            <button onClick={() => setShowReviewModal(false)} className="absolute top-4 right-4 text-[#71717a] hover:text-[#fafafa]">
-              <X size={16} />
-            </button>
-
-            <div className="space-y-1">
-              <div className="text-[10px] font-mono text-indigo-400 uppercase">VERIFIED REVIEW</div>
-              <h3 className="text-lg font-bold text-[#fafafa]">Submit Founder Review</h3>
-            </div>
-
-            <form onSubmit={handleReviewSubmit} className="space-y-4">
-              <div className="space-y-1 text-left">
-                <label className="text-[11px] font-mono text-[#71717a]">Your Name</label>
-                <input type="text" required value={newReview.name} onChange={(e) => setNewReview({ ...newReview, name: e.target.value })} placeholder="Alex Rivera" className="w-full px-4 py-2.5 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div className="space-y-1 text-left">
-                <label className="text-[11px] font-mono text-[#71717a]">Company / Role</label>
-                <input type="text" required value={newReview.company} onChange={(e) => setNewReview({ ...newReview, company: e.target.value })} placeholder="Founder, CloudScale" className="w-full px-4 py-2.5 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div className="space-y-1 text-left">
-                <label className="text-[11px] font-mono text-[#71717a]">Review / Impact</label>
-                <textarea required rows={3} value={newReview.text} onChange={(e) => setNewReview({ ...newReview, text: e.target.value })} placeholder="Explain your experience..." className="w-full px-4 py-2.5 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-none focus:border-indigo-500"></textarea>
-              </div>
-
-              <button type="submit" className="w-full py-3 bg-[#fafafa] text-[#09090b] font-semibold text-xs rounded hover:bg-white/90 transition-all">
-                Publish Review to Landing Page
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* FOOTER */}
       <footer className="relative z-10 border-t border-[#27272a]/60 bg-[#09090b] py-12 px-6 text-xs text-[#a1a1aa]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -1106,9 +1042,6 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-6 font-mono text-[11px] text-[#71717a]">
-            <span className="text-emerald-400 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Systems Operational
-            </span>
             <a href="#trust" className="hover:text-[#a1a1aa]">Privacy</a>
             <a href="#trust" className="hover:text-[#a1a1aa]">Terms</a>
           </div>
