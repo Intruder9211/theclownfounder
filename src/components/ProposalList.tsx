@@ -113,10 +113,12 @@ export function ProposalList({
                         borderRadius: "4px",
                         backgroundColor: proposal.stripePlan === "Pro" || proposal.stripePlan === "Enterprise" ? "rgba(16, 185, 129, 0.15)" : "hsl(var(--bg-card))",
                         color: proposal.stripePlan === "Pro" || proposal.stripePlan === "Enterprise" ? "hsl(var(--success))" : "hsl(var(--text-dim))",
-                        border: "1px solid hsl(var(--border-muted))"
+                        border: "1px solid hsl(var(--border-muted))",
+                        // Only shown when a billing integration actually supplied a plan: never a made-up "Free".
+                        display: proposal.stripePlan ? "inline-block" : "none"
                       }}
                     >
-                      {proposal.stripePlan || "Free"} {proposal.stripeLTV ? `($${proposal.stripeLTV})` : ""}
+                      {proposal.stripePlan} {proposal.stripeLTV ? `($${proposal.stripeLTV})` : ""}
                     </span>
                   </div>
                 </div>

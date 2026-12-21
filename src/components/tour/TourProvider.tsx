@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { TOUR_STEPS, TourStepConfig } from "./tourConfig";
 import { SpotlightOverlay } from "./SpotlightOverlay";
 import { Tooltip } from "./Tooltip";
-import { updateTourSettings } from "@/app/actions";
+import { updateTourSettings } from "@/app/actions/workspace";
 
 interface TourContextType {
   isOpen: boolean;

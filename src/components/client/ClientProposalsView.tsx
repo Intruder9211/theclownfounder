@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { FileCheck2, Check, X, MessageSquare, Send, CheckCircle2, Clock } from "lucide-react";
-import { clientApproveProposal, clientRejectProposal } from "@/app/actions";
+import { clientRespondToProposal } from "@/app/actions/portal";
 
 interface ClientProposalsViewProps {
   proposals: any[];
@@ -23,7 +23,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
     if (!selectedProposal) return;
     try {
       setIsSubmitting(true);
-      await clientApproveProposal(selectedProposal.id, commentText);
+      await clientRespondToProposal(selectedProposal.id, "APPROVED", commentText);
       setIsSubmitting(false);
       setCommentText("");
       onRefresh();
@@ -37,7 +37,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
     if (!selectedProposal) return;
     try {
       setIsSubmitting(true);
-      await clientRejectProposal(selectedProposal.id, commentText);
+      await clientRespondToProposal(selectedProposal.id, "REJECTED", commentText);
       setIsSubmitting(false);
       setCommentText("");
       onRefresh();
@@ -48,16 +48,16 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
   };
 
   return (
-    <div className="space-y-6 font-sans text-xs text-[#fafafa] max-w-5xl mx-auto">
+    <div className="space-y-6 font-sans text-xs text-[#f7f2ea] max-w-5xl mx-auto">
       
       {/* Header */}
-      <div className="flex items-center justify-between p-5 rounded-xl bg-[#121215] border border-[#27272a]">
+      <div className="flex items-center justify-between p-5 rounded-xl bg-[#181614] border border-[#2f2a26]">
         <div>
-          <h2 className="text-base font-bold text-[#fafafa] flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#f7f2ea] flex items-center gap-2">
             <FileCheck2 size={16} className="text-amber-400" />
             <span>Proposals, Scope Changes & Change Orders</span>
           </h2>
-          <p className="text-xs text-[#a1a1aa] mt-0.5">
+          <p className="text-xs text-[#b3a899] mt-0.5">
             Review official change requests, SOW quotations, and delivery notices.
           </p>
         </div>
@@ -72,7 +72,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
           
           {/* Left Column: Proposals List */}
           <div className="md:col-span-5 space-y-3">
-            <h3 className="text-[11px] font-mono uppercase tracking-wider text-[#a1a1aa] px-1">
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-[#b3a899] px-1">
               Proposal History ({proposals.length})
             </h3>
 
@@ -88,12 +88,12 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                     onClick={() => setSelectedProposalId(prop.id)}
                     className={`p-4 rounded-xl border transition-all cursor-pointer space-y-2 ${
                       isSelected
-                        ? "bg-[#18181b] border-indigo-500 text-[#fafafa] shadow-md"
-                        : "bg-[#121215] border-[#27272a] hover:border-[#3f3f46] text-[#a1a1aa]"
+                        ? "bg-[#211e1b] border-orange-500 text-[#f7f2ea] shadow-md"
+                        : "bg-[#181614] border-[#2f2a26] hover:border-[#473f39] text-[#b3a899]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-xs text-[#fafafa] line-clamp-1">
+                      <span className="font-semibold text-xs text-[#f7f2ea] line-clamp-1">
                         {prop.subject}
                       </span>
                       <span className={`text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${
@@ -107,7 +107,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                       </span>
                     </div>
                     <p className="text-[11px] line-clamp-2">{prop.bodyText}</p>
-                    <span className="text-[10px] font-mono text-[#71717a] block">
+                    <span className="text-[10px] font-mono text-[#8a7f70] block">
                       {new Date(prop.createdAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -119,12 +119,12 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
           {/* Right Column: Selected Proposal Detail & Action Console */}
           {selectedProposal && (
             <div className="md:col-span-7 space-y-4">
-              <div className="p-6 rounded-xl bg-[#121215] border border-[#27272a] space-y-5">
+              <div className="p-6 rounded-xl bg-[#181614] border border-[#2f2a26] space-y-5">
                 
                 {/* Proposal Title Header */}
-                <div className="space-y-2 pb-4 border-b border-[#27272a]">
+                <div className="space-y-2 pb-4 border-b border-[#2f2a26]">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-indigo-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] font-mono text-orange-400 font-bold uppercase tracking-wider">
                       Official Proposal Document
                     </span>
                     <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded border ${
@@ -137,17 +137,17 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                       STATUS: {selectedProposal.status}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-[#fafafa] leading-snug">
+                  <h3 className="text-base font-bold text-[#f7f2ea] leading-snug">
                     {selectedProposal.subject}
                   </h3>
                 </div>
 
                 {/* Proposal Body */}
-                <div className="p-4 rounded-lg bg-[#09090b] border border-[#27272a] space-y-3">
-                  <span className="text-[10px] font-mono text-[#71717a] uppercase tracking-wider block">
+                <div className="p-4 rounded-lg bg-[#0f0e0c] border border-[#2f2a26] space-y-3">
+                  <span className="text-[10px] font-mono text-[#8a7f70] uppercase tracking-wider block">
                     Scope Details & Proposal Breakdown
                   </span>
-                  <div className="text-xs text-[#fafafa] whitespace-pre-wrap leading-relaxed">
+                  <div className="text-xs text-[#f7f2ea] whitespace-pre-wrap leading-relaxed">
                     {selectedProposal.draftReply || selectedProposal.bodyText}
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                 {selectedProposal.status === "PENDING" ? (
                   <div className="space-y-3 pt-2">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-mono text-[#a1a1aa]">
+                      <label className="text-[11px] font-mono text-[#b3a899]">
                         Client Comments or Questions (Optional)
                       </label>
                       <input
@@ -164,7 +164,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                         placeholder="e.g. Approved. Please proceed with Friday release..."
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
-                        className="w-full px-3 py-2 rounded bg-[#09090b] border border-[#27272a] text-xs text-[#fafafa] focus:outline-hidden focus:border-indigo-500"
+                        className="w-full px-3 py-2 rounded bg-[#0f0e0c] border border-[#2f2a26] text-xs text-[#f7f2ea] focus:outline-hidden focus:border-orange-500"
                       />
                     </div>
 
@@ -181,7 +181,7 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
                       <button
                         onClick={handleReject}
                         disabled={isSubmitting}
-                        className="py-2.5 px-4 rounded-lg bg-[#18181b] hover:bg-red-500/10 text-[#a1a1aa] hover:text-red-400 border border-[#27272a] hover:border-red-500/30 font-medium text-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="py-2.5 px-4 rounded-lg bg-[#211e1b] hover:bg-red-500/10 text-[#b3a899] hover:text-red-400 border border-[#2f2a26] hover:border-red-500/30 font-medium text-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         <X size={15} />
                         <span>Reject</span>
@@ -201,10 +201,10 @@ export function ClientProposalsView({ proposals, onRefresh, setTab }: ClientProp
 
         </div>
       ) : (
-        <div className="p-8 rounded-xl bg-[#121215] border border-[#27272a] text-center space-y-2">
-          <FileCheck2 size={24} className="mx-auto text-[#71717a]" />
-          <h3 className="font-bold text-xs text-[#fafafa]">No Proposals Yet</h3>
-          <p className="text-xs text-[#a1a1aa]">New change orders and official quotations will appear here for your authorization.</p>
+        <div className="p-8 rounded-xl bg-[#181614] border border-[#2f2a26] text-center space-y-2">
+          <FileCheck2 size={24} className="mx-auto text-[#8a7f70]" />
+          <h3 className="font-bold text-xs text-[#f7f2ea]">No Proposals Yet</h3>
+          <p className="text-xs text-[#b3a899]">New change orders and official quotations will appear here for your authorization.</p>
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Check, X, CreditCard, Sparkles, UserPlus } from "lucide-react";
 import { ProposalItem } from "./ProposalList";
-import { approveNewClientProposal } from "@/app/actions";
+import { approveNewClientProposal } from "@/app/actions/proposals";
 
 interface WorkAreaProps {
   proposal: ProposalItem | null;
@@ -92,21 +92,21 @@ export function WorkArea({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#09090b]/80 p-3 rounded-lg border border-amber-500/20">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#0f0e0c]/80 p-3 rounded-lg border border-amber-500/20">
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">COMPANY</span>
-              <span className="font-medium text-[#fafafa]">{proposal.detectedCompany || "Inbound Contact"}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">COMPANY</span>
+              <span className="font-medium text-[#f7f2ea]">{proposal.detectedCompany || "Inbound Contact"}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">CONTACT</span>
-              <span className="font-medium text-[#fafafa]">{proposal.detectedContact || proposal.senderName || "Unknown"}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">CONTACT</span>
+              <span className="font-medium text-[#f7f2ea]">{proposal.detectedContact || proposal.senderName || "Unknown"}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">EMAIL</span>
-              <span className="font-medium text-[#fafafa] truncate">{proposal.senderEmail}</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">EMAIL</span>
+              <span className="font-medium text-[#f7f2ea] truncate">{proposal.senderEmail}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-[#71717a] block">SUGGESTED TYPE</span>
+              <span className="text-[10px] font-mono text-[#8a7f70] block">SUGGESTED TYPE</span>
               <span className="font-medium text-amber-400 font-mono">{proposal.suggestedType || "CLIENT"}</span>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function WorkArea({
             <button
               onClick={handleIgnoreLead}
               disabled={isProcessingLead}
-              className="px-3 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] text-[#a1a1aa] hover:text-[#fafafa] text-xs font-medium border border-[#27272a] transition-all cursor-pointer disabled:opacity-50"
+              className="px-3 py-1.5 rounded-md bg-[#211e1b] hover:bg-[#2f2a26] text-[#b3a899] hover:text-[#f7f2ea] text-xs font-medium border border-[#2f2a26] transition-all cursor-pointer disabled:opacity-50"
             >
               Ignore
             </button>
@@ -169,20 +169,28 @@ export function WorkArea({
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", backgroundColor: "hsl(var(--bg-surface))", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
                 <CreditCard size={14} style={{ color: "hsl(var(--accent))" }} />
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>Stripe Connected</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-                <span style={{ color: "hsl(var(--text-muted))" }}>Active Plan</span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--success))" }}>
-                  {proposal.stripePlan || "Free"}
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>
+                  {proposal.stripePlan ? "Billing" : "No billing integration"}
                 </span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-                <span style={{ color: "hsl(var(--text-muted))" }}>LTV</span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--text-primary))" }}>
-                  ${proposal.stripeLTV || 0}
+              {proposal.stripePlan ? (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
+                    <span style={{ color: "hsl(var(--text-muted))" }}>Active Plan</span>
+                    <span style={{ fontWeight: 600, color: "hsl(var(--success))" }}>{proposal.stripePlan}</span>
+                  </div>
+                  {proposal.stripeLTV ? (
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
+                      <span style={{ color: "hsl(var(--text-muted))" }}>LTV</span>
+                      <span style={{ fontWeight: 600, color: "hsl(var(--text-primary))" }}>${proposal.stripeLTV}</span>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>
+                  Connect a billing provider to see this customer&apos;s plan and lifetime value.
                 </span>
-              </div>
+              )}
             </div>
           </div>
         </div>

@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getClientPortalData } from "@/app/actions";
+import { getClientPortalData } from "@/app/actions/portal";
+import { signOut } from "@/app/actions/auth";
 import { ClientSidebar } from "@/components/client/ClientSidebar";
 import { ClientHomeView } from "@/components/client/ClientHomeView";
 import { ClientProjectsView } from "@/components/client/ClientProjectsView";
@@ -15,59 +16,57 @@ import { ClientProfileView } from "@/components/client/ClientProfileView";
 export default function ClientPortalPage() {
   const router = useRouter();
   const [currentTab, setCurrentTab] = useState("home");
-  const [clientEmail, setClientEmail] = useState("sarah@acme-corp.com");
   const [clientData, setClientData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  const loadData = async (emailStr?: string) => {
-    const targetEmail = emailStr || clientEmail;
+  // Who you are comes from the signed session cookie on the server, never from the browser.
+  const loadData = async () => {
     try {
-      const data = await getClientPortalData(targetEmail);
+      const data = await getClientPortalData();
       setClientData(data);
-      setIsLoading(false);
+      setLoadFailed(false);
     } catch (err) {
       console.error(err);
+      setLoadFailed(true);
+    } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("clownfounder_current_user");
-      if (storedUser) {
-        const parsed = JSON.parse(storedUser);
-        if (parsed && parsed.email) {
-          setClientEmail(parsed.email);
-          loadData(parsed.email);
-          return;
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    loadData("sarah@acme-corp.com");
+    loadData();
   }, []);
 
-  const handleSignOut = () => {
-    try {
-      localStorage.removeItem("clownfounder_current_user");
-      localStorage.removeItem("clownfounder_portal_role");
-    } catch (e) {}
+  const handleSignOut = async () => {
+    await signOut();
     router.push("/");
   };
 
-  if (isLoading || !clientData) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-xs text-[#a1a1aa] font-mono">
+      <div className="min-h-screen bg-[#0f0e0c] flex items-center justify-center text-xs text-[#b3a899] font-mono">
         Loading Client Portal...
       </div>
     );
   }
 
+  if (loadFailed || !clientData) {
+    return (
+      <div className="min-h-screen bg-[#0f0e0c] flex flex-col gap-3 items-center justify-center text-xs text-[#b3a899] font-mono">
+        <span>Your session has expired or the portal couldn&apos;t be loaded.</span>
+        <button onClick={handleSignOut} className="px-3 py-1.5 rounded bg-orange-600 text-white cursor-pointer">
+          Sign in again
+        </button>
+      </div>
+    );
+  }
+
   const clientInfo = clientData.client || {};
+  const clientEmail: string = clientInfo.email || "";
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-[#fafafa] overflow-hidden select-none font-sans">
+    <div className="flex h-screen bg-[#0f0e0c] text-[#f7f2ea] overflow-hidden select-none font-sans">
       
       {/* Client Minimal Sidebar */}
       <ClientSidebar
@@ -99,7 +98,7 @@ export default function ClientPortalPage() {
         {currentTab === "proposals" && (
           <ClientProposalsView
             proposals={clientData.proposals}
-            onRefresh={() => loadData(clientEmail)}
+            onRefresh={() => loadData()}
             setTab={setCurrentTab}
           />
         )}
@@ -108,7 +107,7 @@ export default function ClientPortalPage() {
           <ClientSupportChatView
             clientEmail={clientEmail}
             supportChat={clientData.supportChat}
-            onRefresh={() => loadData(clientEmail)}
+            onRefresh={() => loadData()}
           />
         )}
 
@@ -124,7 +123,7 @@ export default function ClientPortalPage() {
           <ClientProfileView
             client={clientInfo}
             clientEmail={clientEmail}
-            onRefresh={() => loadData(clientEmail)}
+            onRefresh={() => loadData()}
           />
         )}
       </main>

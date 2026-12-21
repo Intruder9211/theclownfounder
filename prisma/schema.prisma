@@ -7,24 +7,83 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+enum Role {
+  FOUNDER
+  CLIENT
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  IGNORED
+}
+
+// The client's own answer to a proposal the founder has dispatched to them.
+// Kept separate from ProposalStatus so a client can never close the founder's triage queue.
+enum ClientDecision {
+  NONE
+  APPROVED
+  REJECTED
+}
+
 model Workspace {
-  id                  String     @id @default(uuid())
+  id                  String             @id @default(uuid())
   name                String
-  companyType         String?    // Software Agency, SaaS, Consultancy, Startup, Other
+  companyType         String?
   website             String?
   timezone            String?
   workingHours        String?
-  currency            String?    @default("USD")
-  isDemo              Boolean    @default(false)
-  onboardingCompleted Boolean    @default(false)
-  tourCompleted       Boolean    @default(false)
-  showContextualHelp  Boolean    @default(true)
+  currency            String?            @default("USD")
+  isDemo              Boolean            @default(false)
+  onboardingCompleted Boolean            @default(false)
+  tourCompleted       Boolean            @default(false)
+  showContextualHelp  Boolean            @default(true)
   brainContent        String?
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @updatedAt
-  proposals           Proposal[]
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  users               User[]
+  invites             Invite[]
   clients             Client[]
   projects            Project[]
+  proposals           Proposal[]
+  agents              Agent[]
+  logs                Log[]
+  meetings            Meeting[]
+  chatMessages        ChatMessage[]
+  records             DepartmentRecord[]
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String?
+  role         Role
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // Set only for CLIENT users: the single client record this login may see.
+  clientId     String?   @unique
+  client       Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  @@index([workspaceId])
+}
+
+// One-time link a founder sends a client so they can set a password for the portal.
+model Invite {
+  id          String    @id @default(uuid())
+  tokenHash   String    @unique // SHA-256 of the token; the raw token is never stored
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([clientId])
 }
 
 model Client {
@@ -38,13 +97,19 @@ model Client {
   website        String?
   contractType   String?
   notes          String?
-  assignedAgents String?    // JSON stringified array of agent IDs e.g. ["developer","qa","support","devops"]
+  assignedAgents String? // JSON stringified array of agent IDs
   type           String     @default("CLIENT") // "LEAD" | "CLIENT"
-  source         String     @default("Gmail")  // "Gmail" | "Manual"
+  source         String     @default("Manual")
   status         String     @default("ACTIVE")
   createdAt      DateTime   @default(now())
   projects       Project[]
   proposals      Proposal[]
+  user           User?
+  invites        Invite[]
+  chatMessages   ChatMessage[]
+
+  @@unique([workspaceId, email])
+  @@index([workspaceId])
 }
 
 model Project {
@@ -54,73 +119,132 @@ model Project {
   clientId       String?
   client         Client?   @relation(fields: [clientId], references: [id], onDelete: SetNull)
   name           String
-  assignedAgents String?   // JSON stringified array of agent IDs
+  assignedAgents String?
   isCompleted    Boolean   @default(false)
   developerNotes String?
   status         String    @default("ACTIVE")
   createdAt      DateTime  @default(now())
+
+  @@index([workspaceId])
+  @@index([clientId])
 }
 
 model Proposal {
-  id              String     @id @default(uuid())
-  workspaceId     String?
-  workspace       Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id              String         @id @default(uuid())
+  workspaceId     String
+  workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   clientId        String?
-  client          Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  isNewClientLead Boolean    @default(false)
+  client          Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  isNewClientLead Boolean        @default(false)
   detectedCompany String?
   detectedContact String?
-  suggestedType   String?    @default("LEAD")
-  status          String     @default("PENDING") // PENDING, APPROVED, REJECTED, IGNORED
+  suggestedType   String?        @default("LEAD")
+  status          ProposalStatus @default(PENDING)
   senderEmail     String
   senderName      String?
   subject         String
   bodyText        String
   draftReply      String
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  // Delivery bookkeeping: an approval is only "sent" when the mail provider accepted it.
+  sentAt          DateTime?
+  sendError       String?
+  clientDecision  ClientDecision @default(NONE)
+  clientComment   String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([clientId])
 }
 
+// Agents are per workspace; `id` is a slug ("sales", "support", ...) unique within a workspace.
 model Agent {
-  id          String   @id // e.g. "sales", "marketing", "support", etc.
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id          String
   name        String
   role        String
   description String
   directives  String
-  isActive    Boolean  @default(true)
+  isActive    Boolean   @default(true)
   logs        Log[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@id([workspaceId, id])
 }
 
 model Log {
-  id        String   @id @default(uuid())
-  agentId   String
-  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  timestamp String
-  action    String
-  details   String
-  status    String   @default("success") // success, running, paused
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  agentId     String
+  agent       Agent     @relation(fields: [workspaceId, agentId], references: [workspaceId, id], onDelete: Cascade)
+  action      String
+  details     String
+  status      String    @default("success") // success, running, paused
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, agentId, createdAt])
 }
 
 model Meeting {
   id             String           @id @default(uuid())
+  workspaceId    String
+  workspace      Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   title          String
-  type           String           // "one-on-one" | "all-hands" | "custom"
-  agentId        String?          // nullable, references Agent.id if 1-on-1
-  participantIds String?          // comma-separated agent IDs for custom group huddles
+  type           String // "one-on-one" | "all-hands" | "custom"
+  agentId        String? // set for 1-on-1
+  participantIds String? // comma-separated agent ids for custom huddles
   status         String           @default("ACTIVE") // ACTIVE | COMPLETED
   createdAt      DateTime         @default(now())
   messages       MeetingMessage[]
+
+  @@index([workspaceId])
 }
 
 model MeetingMessage {
   id         String   @id @default(uuid())
   meetingId  String
   meeting    Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
-  senderId   String   // "founder" | agent.id
+  senderId   String // "founder" | agent id
   senderName String
   bodyText   String
   createdAt  DateTime @default(now())
+
+  @@index([meetingId, createdAt])
+}
+
+// Client-portal support chat (replaces the old in-process memory store).
+model ChatMessage {
+  id          String    @id @default(uuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  sender      String // "client" | "support-ai"
+  senderName  String
+  body        String
+  createdAt   DateTime  @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+// Department dashboards (sales leads, memos, FAQs, ...) persisted per workspace.
+model DepartmentRecord {
+  id          String    @id @default(uuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  kind        String // "salesLead" | "marketingPost" | ...
+  data        Json
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, kind, createdAt])
+}
+
+// Fixed-window counters for brute-force / abuse protection.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
 }

@@ -41,3 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# generated Prisma client (rebuilt by postinstall: prisma generate)
+/src/generated/
+
+# local databases
+*.db
+*.db-journal
+
+# keep the template, ignore real env files
+!.env.example

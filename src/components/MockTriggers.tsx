@@ -1,28 +1,20 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Sparkles, CheckCircle, Moon, Sun, Monitor, Compass, HelpCircle, RotateCcw } from "lucide-react";
 import { useTour } from "./tour/TourProvider";
-import { resetOnboardingProgress } from "@/app/actions";
+import { resetOnboardingProgress } from "@/app/actions/workspace";
 
 interface MockTriggersProps {
   onTriggerMock: (template: string) => void;
-  geminiKey?: string;
-  setGeminiKey?: (key: string) => void;
-  stripeKey: string;
-  setStripeKey: (key: string) => void;
-  resendKey: string;
-  setResendKey: (key: string) => void;
+  integrations: { ai: boolean; email: boolean };
+  isDemo: boolean;
   themeMode: "dark" | "light" | "system";
   setThemeMode: (mode: "dark" | "light" | "system") => void;
 }
 
 export function MockTriggers({
   onTriggerMock,
-  geminiKey = "",
-  setGeminiKey,
-  stripeKey,
-  setStripeKey,
-  resendKey,
-  setResendKey,
+  integrations,
+  isDemo,
   themeMode,
   setThemeMode
 }: MockTriggersProps) {
@@ -31,8 +23,6 @@ export function MockTriggers({
 
   const handleResetProgress = async () => {
     try {
-      localStorage.removeItem("clownfounder_onboarding_completed");
-      localStorage.removeItem("clownfounder_tour_completed");
       await resetOnboardingProgress();
       setToastMessage("Onboarding progress reset. Reloading setup wizard...");
       setTimeout(() => {
@@ -59,7 +49,7 @@ export function MockTriggers({
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <h1 style={{ fontSize: "20px", fontWeight: 700, color: "hsl(var(--text-primary))" }}>Settings & Integrations</h1>
           <p style={{ fontSize: "13px", color: "hsl(var(--text-muted))" }}>
-            Configure your system appearance, API credentials, and simulate support webhook events.
+            Configure your appearance and review which integrations are connected.
           </p>
         </div>
 
@@ -67,7 +57,7 @@ export function MockTriggers({
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "24px", backgroundColor: "hsl(var(--bg-surface))" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <h2 style={{ fontSize: "14px", fontWeight: 600, color: "hsl(var(--text-primary))", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Compass size={16} className="text-indigo-400" />
+              <Compass size={16} className="text-orange-400" />
               <span>Onboarding & Guidance</span>
             </h2>
             <span style={{ fontSize: "12px", color: "hsl(var(--text-muted))" }}>Manage product tour walkthroughs and contextual help tooltips</span>
@@ -82,7 +72,7 @@ export function MockTriggers({
               <button
                 type="button"
                 onClick={startTour}
-                className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-orange-600 hover:bg-orange-500 text-white font-medium text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <Compass size={13} />
                 <span>Restart Tour</span>
@@ -100,7 +90,7 @@ export function MockTriggers({
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all border ${
                   showContextualHelp
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-[#18181b] text-[#71717a] border-[#27272a]"
+                    : "bg-[#211e1b] text-[#8a7f70] border-[#2f2a26]"
                 }`}
               >
                 {showContextualHelp ? "Enabled" : "Disabled"}
@@ -115,7 +105,7 @@ export function MockTriggers({
               <button
                 type="button"
                 onClick={handleResetProgress}
-                className="px-3 py-1.5 rounded-md bg-[#18181b] hover:bg-red-500/10 hover:text-red-400 text-[#a1a1aa] font-medium text-xs transition-all border border-[#27272a] hover:border-red-500/30 flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-[#211e1b] hover:bg-red-500/10 hover:text-red-400 text-[#b3a899] font-medium text-xs transition-all border border-[#2f2a26] hover:border-red-500/30 flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>Reset Progress</span>
@@ -197,84 +187,40 @@ export function MockTriggers({
           </div>
         </div>
 
-        {/* Credentials Form */}
+        {/* Integrations: status only. Secrets live in server environment variables, never in the browser. */}
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "24px", backgroundColor: "hsl(var(--bg-surface))" }}>
-          <h2 style={{ fontSize: "14px", fontWeight: 600, color: "hsl(var(--text-primary))", marginBottom: "4px" }}>API Credentials</h2>
-          
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <label style={{ fontSize: "11px", fontWeight: 600, color: "hsl(var(--text-muted))" }}>Gemini LLM Agent API Key</label>
-                {geminiKey ? (
-                  <span style={{ fontSize: "10px", fontWeight: 600, color: "hsl(var(--success))", backgroundColor: "rgba(16, 185, 129, 0.1)", padding: "1px 6px", borderRadius: "4px" }}>
-                    ✓ Synced & Saved
-                  </span>
-                ) : (
-                  <span style={{ fontSize: "10px", color: "hsl(var(--text-dim))" }}>Optional (LLM Chat & Analysis)</span>
-                )}
-              </div>
-              <input
-                type="password"
-                placeholder="AIzaSy..."
-                value={geminiKey}
-                onChange={(e) => setGeminiKey && setGeminiKey(e.target.value)}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: "6px",
-                  backgroundColor: "hsl(var(--bg-base))",
-                  border: geminiKey ? "1px solid hsl(var(--success))" : "1px solid hsl(var(--border-muted))",
-                  color: "hsl(var(--text-primary))",
-                  fontSize: "13px"
-                }}
-              />
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ fontSize: "11px", fontWeight: 600, color: "hsl(var(--text-muted))" }}>Stripe Secret Key</label>
-              <input
-                type="password"
-                placeholder="sk_test_..."
-                value={stripeKey}
-                onChange={(e) => setStripeKey(e.target.value)}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: "6px",
-                  backgroundColor: "hsl(var(--bg-base))",
-                  border: "1px solid hsl(var(--border-muted))",
-                  color: "hsl(var(--text-primary))",
-                  fontSize: "13px"
-                }}
-              />
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ fontSize: "11px", fontWeight: 600, color: "hsl(var(--text-muted))" }}>Resend API Key</label>
-              <input
-                type="password"
-                placeholder="re_..."
-                value={resendKey}
-                onChange={(e) => setResendKey(e.target.value)}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: "6px",
-                  backgroundColor: "hsl(var(--bg-base))",
-                  border: "1px solid hsl(var(--border-muted))",
-                  color: "hsl(var(--text-primary))",
-                  fontSize: "13px"
-                }}
-              />
-            </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+            <h2 style={{ fontSize: "14px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>Integrations</h2>
+            <span style={{ fontSize: "12px", color: "hsl(var(--text-muted))" }}>
+              API keys are configured on the server (environment variables), not in the browser.
+            </span>
           </div>
+
+          {[
+            { label: "AI provider (Gemini)", ok: integrations.ai, hint: "Set GEMINI_API_KEY to enable AI replies and huddles." },
+            { label: "Email delivery (Resend)", ok: integrations.email, hint: "Set RESEND_API_KEY and EMAIL_FROM so approved replies are actually sent." },
+          ].map((row) => (
+            <div key={row.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px", borderRadius: "6px", backgroundColor: "hsl(var(--bg-base))", border: "1px solid hsl(var(--border-muted))" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                <span style={{ fontSize: "13px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>{row.label}</span>
+                {!row.ok && <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>{row.hint}</span>}
+              </div>
+              <span style={{ fontSize: "10px", fontWeight: 600, padding: "2px 8px", borderRadius: "4px", color: row.ok ? "hsl(var(--success))" : "hsl(var(--text-dim))", backgroundColor: row.ok ? "rgba(16, 185, 129, 0.1)" : "hsl(var(--bg-elevated))" }}>
+                {row.ok ? "Connected" : "Not configured"}
+              </span>
+            </div>
+          ))}
         </div>
 
-        {/* Event Simulator */}
+        {/* Event Simulator: demo workspace only. Real workspaces never receive simulated emails. */}
+        {isDemo && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", border: "1px solid hsl(var(--border-muted))", borderRadius: "8px", padding: "24px", backgroundColor: "hsl(var(--bg-surface))" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <Sparkles size={16} style={{ color: "hsl(var(--accent))" }} />
             <h2 style={{ fontSize: "14px", fontWeight: 600, color: "hsl(var(--text-primary))" }}>Mock Webhook Trigger Console</h2>
           </div>
           <p style={{ fontSize: "12px", color: "hsl(var(--text-muted))" }}>
-            Select a template below to simulate incoming client Slack/Email scope requests. This tests SOW verification, Linear issue generation, and Stripe Change Order drafting.
+            Simulate an incoming client email in this sample workspace. Nothing is sent anywhere.
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -298,12 +244,12 @@ export function MockTriggers({
             >
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                 <span style={{ fontWeight: 600 }}>Simulate Inbound Lead (Sales AI Auto-Detection)</span>
-                <span style={{ fontSize: "11px", opacity: 0.9 }}>From Alex Rivera (HyperGrowth Labs) • Triggers Sales AI "Create Client Profile" proposal</span>
+                <span style={{ fontSize: "11px", opacity: 0.9 }}>From Alex Rivera (HyperGrowth Labs) • Unknown sender, offers to create a client profile</span>
               </div>
             </button>
 
             <button
-              onClick={() => handleSimulate("refund", "Out-of-Scope Client Request ($1,200 Change Order)")}
+              onClick={() => handleSimulate("refund", "Refund request")}
               style={{
                 padding: "12px",
                 borderRadius: "6px",
@@ -321,13 +267,13 @@ export function MockTriggers({
               onMouseLeave={(e) => e.currentTarget.style.borderColor = "hsl(var(--border-muted))"}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                <span style={{ fontWeight: 600 }}>Simulate Out-of-Scope Client Request</span>
-                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From Sarah (Acme Corp) • Checkout Redesign ($1,200 Change Order + Linear DEV-104)</span>
+                <span style={{ fontWeight: 600 }}>Simulate Refund Request</span>
+                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From Alice • Duplicate-charge refund request</span>
               </div>
             </button>
 
             <button
-              onClick={() => handleSimulate("invoice", "Retainer Bug Report (Linear DEV-105)")}
+              onClick={() => handleSimulate("invoice", "Corporate invoice request")}
               style={{
                 padding: "12px",
                 borderRadius: "6px",
@@ -345,13 +291,13 @@ export function MockTriggers({
               onMouseLeave={(e) => e.currentTarget.style.borderColor = "hsl(var(--border-muted))"}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                <span style={{ fontWeight: 600 }}>Simulate Retainer Bug Fix Request</span>
-                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From David (FinTech Labs) • IN-SCOPE (Linear DEV-105)</span>
+                <span style={{ fontWeight: 600 }}>Simulate Invoice Request</span>
+                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From Bob • Corporate invoice request</span>
               </div>
             </button>
 
             <button
-              onClick={() => handleSimulate("custom_domain", "Feature Request SOW Verification")}
+              onClick={() => handleSimulate("ssl", "Domain SSL support request")}
               style={{
                 padding: "12px",
                 borderRadius: "6px",
@@ -369,12 +315,13 @@ export function MockTriggers({
               onMouseLeave={(e) => e.currentTarget.style.borderColor = "hsl(var(--border-muted))"}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                <span style={{ fontWeight: 600 }}>Simulate Domain CNAME Error</span>
-                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From Charlie (charlie@team.com) • Stripe Team Subscriber</span>
+                <span style={{ fontWeight: 600 }}>Simulate Domain SSL Error</span>
+                <span style={{ fontSize: "11px", color: "hsl(var(--text-muted))" }}>From Charlie • Domain SSL support request</span>
               </div>
             </button>
           </div>
         </div>
+        )}
 
         {/* Simulated Webhook Notification toast */}
         {toastMessage && (
