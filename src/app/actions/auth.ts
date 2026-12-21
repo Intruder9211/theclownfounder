@@ -7,6 +7,7 @@ import { requireFounder } from "@/lib/auth/guards";
 import { dummyVerify, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { getClientIp, rateLimit, RateLimitError } from "@/lib/rate-limit";
 import { acceptInviteSchema, idSchema, signInSchema, signUpSchema } from "@/lib/validation";
+import { friendlyServerError } from "@/lib/friendly-error";
 import { DEMO_USER_EMAIL, DEMO_WORKSPACE_ID, seedAgentsFor, seedDemoContent } from "@/server/workspace-setup";
 
 export type AuthResult = { ok: true; redirectTo: string } | { ok: false; error: string };
@@ -15,11 +16,25 @@ const GENERIC_LOGIN_ERROR = "Invalid email or password.";
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
 
+/** Runs an auth action; unexpected failures are logged and returned as a readable message instead of a crash. */
+async function guarded(label: string, fn: () => Promise<AuthResult>): Promise<AuthResult> {
+  try {
+    return await fn();
+  } catch (e) {
+    console.error(`[auth] ${label} failed:`, e);
+    return { ok: false, error: friendlyServerError(e) };
+  }
+}
+
 function limited(e: unknown): AuthResult | null {
   return e instanceof RateLimitError ? { ok: false, error: `Too many attempts. Try again in ${e.retryAfterSec}s.` } : null;
 }
 
 export async function signUp(input: unknown): Promise<AuthResult> {
+  return guarded("signUp", () => signUpImpl(input));
+}
+
+async function signUpImpl(input: unknown): Promise<AuthResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const { email, password, company, name } = parsed.data;
@@ -57,6 +72,10 @@ export async function signUp(input: unknown): Promise<AuthResult> {
 }
 
 export async function signIn(input: unknown): Promise<AuthResult> {
+  return guarded("signIn", () => signInImpl(input));
+}
+
+async function signInImpl(input: unknown): Promise<AuthResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: GENERIC_LOGIN_ERROR };
   const { email, password } = parsed.data;
@@ -89,6 +108,10 @@ export async function signOut(): Promise<void> {
 
 /** Shared, clearly-labelled sample workspace. Contains no real data and never sends email. */
 export async function startDemo(): Promise<AuthResult> {
+  return guarded("startDemo", startDemoImpl);
+}
+
+async function startDemoImpl(): Promise<AuthResult> {
   try {
     await rateLimit(`demo:ip:${await getClientIp()}`, 20, 3600);
   } catch (e) {
@@ -170,6 +193,10 @@ export async function getInviteInfo(token: string): Promise<{ valid: boolean; cl
 }
 
 export async function acceptInvite(input: unknown): Promise<AuthResult> {
+  return guarded("acceptInvite", () => acceptInviteImpl(input));
+}
+
+async function acceptInviteImpl(input: unknown): Promise<AuthResult> {
   const parsed = acceptInviteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const { token, password, name } = parsed.data;
